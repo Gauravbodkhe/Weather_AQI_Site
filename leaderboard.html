@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .podium { display: flex; justify-content: center; gap: 20px; align-items: flex-end; }
+    .podium .place { text-align: center; width: 120px; }
+    .place-1 { height: 160px; background: linear-gradient(180deg,#f59e0b,#fbbf24); }
+    .place-2 { height: 130px; background: linear-gradient(180deg,#9ca3af,#d1d5db); }
+    .place-3 { height: 110px; background: linear-gradient(180deg,#b45309,#d97706); }
+    .place .bar { border-radius: 8px 8px 0 0; color: #fff; display:flex; align-items:center; justify-content:center; }
+    .avatar { width:48px; height:48px; border-radius:50%; border:2px solid #fff; margin-top:-24px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="user-dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="challenges.html">Challenges</a></li>
+          <li class="nav-item"><a class="nav-link active" href="leaderboard.html">Leaderboard</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-12">
+          <h1><i class="bi bi-bar-chart-fill text-primary"></i> Leaderboard</h1>
+          <p class="text-muted">Top eco warriors ranked by XP</p>
+        </div>
+      </div>
+
+      <div class="podium mb-5">
+        <div class="place">
+          <div class="bar place-2"><span class="fw-bold text-white">2</span></div>
+          <img class="avatar" id="p2-avatar" src="https://i.pravatar.cc/100?img=12" alt="Avatar">
+          <div id="p2-name" class="fw-semibold mt-2 text-center">--</div>
+          <div id="p2-xp" class="text-muted small">-- XP</div>
+        </div>
+        <div class="place">
+          <div class="bar place-1"><span class="fw-bold text-white">1</span></div>
+          <img class="avatar" id="p1-avatar" src="https://i.pravatar.cc/100?img=8" alt="Avatar">
+          <div id="p1-name" class="fw-semibold mt-2 text-center">--</div>
+          <div id="p1-xp" class="text-muted small">-- XP</div>
+        </div>
+        <div class="place">
+          <div class="bar place-3"><span class="fw-bold text-white">3</span></div>
+          <img class="avatar" id="p3-avatar" src="https://i.pravatar.cc/100?img=3" alt="Avatar">
+          <div id="p3-name" class="fw-semibold mt-2 text-center">--</div>
+          <div id="p3-xp" class="text-muted small">-- XP</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-list-ol"></i> Global Rankings</h5>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>User</th>
+                  <th>Rank</th>
+                  <th>XP</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <tr><td colspan="4" class="text-center py-4 text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/gamification.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!auth.requireAuth()) return;
+
+      // Build demo leaderboard using current user + mock users
+      const currentUser = auth.getCurrentUser();
+      const me = {
+        id: 'me',
+        name: currentUser?.name || 'You',
+        avatar: currentUser?.avatar || 'https://i.pravatar.cc/100?img=1',
+        xp: Gamification.getUserPoints(),
+        rank: Gamification.getUserRank().name
+      };
+
+      const others = [
+        { id: 'u2', name: 'Ava Green', avatar: 'https://i.pravatar.cc/100?img=12', xp: me.xp + 200, rank: 'Eco Master' },
+        { id: 'u3', name: 'Liam Earth', avatar: 'https://i.pravatar.cc/100?img=8', xp: me.xp + 350, rank: 'Eco Champion' },
+        { id: 'u4', name: 'Mia Solar', avatar: 'https://i.pravatar.cc/100?img=3', xp: me.xp - 150, rank: 'Eco Warrior' },
+        { id: 'u5', name: 'Noah Wind', avatar: 'https://i.pravatar.cc/100?img=5', xp: me.xp - 300, rank: 'Eco Learner' }
+      ];
+
+      const all = [me, ...others].sort((a,b) => b.xp - a.xp);
+
+      // Podium
+      const [first, second, third] = all.slice(0,3);
+      if (first){ document.getElementById('p1-name').textContent = first.name; document.getElementById('p1-xp').textContent = `${first.xp} XP`; document.getElementById('p1-avatar').src = first.avatar; }
+      if (second){ document.getElementById('p2-name').textContent = second.name; document.getElementById('p2-xp').textContent = `${second.xp} XP`; document.getElementById('p2-avatar').src = second.avatar; }
+      if (third){ document.getElementById('p3-name').textContent = third.name; document.getElementById('p3-xp').textContent = `${third.xp} XP`; document.getElementById('p3-avatar').src = third.avatar; }
+
+      // Table
+      const tbody = document.getElementById('leaderboard-body');
+      tbody.innerHTML = all.map((u, i) => `
+        <tr ${u.id==='me' ? 'class="table-success"' : ''}>
+          <td>${i+1}</td>
+          <td>
+            <img src="${u.avatar}" alt="${u.name}" width="32" height="32" class="rounded-circle me-2"> ${u.name}
+          </td>
+          <td><span class="badge bg-primary">${u.rank}</span></td>
+          <td>${u.xp}</td>
+        </tr>`).join('');
+    });
+  </script>
+</body>
+</html>

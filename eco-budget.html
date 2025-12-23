@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco-Budget Planner - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">Interactive Tools</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="prediction-lab.html"><i class="bi bi-graph-up"></i> Prediction Lab</a></li>
+              <li><a class="dropdown-item active" href="eco-budget.html"><i class="bi bi-calculator"></i> Eco-Budget</a></li>
+              <li><a class="dropdown-item" href="quiz-arena.html"><i class="bi bi-trophy"></i> Quiz Arena</a></li>
+              <li><a class="dropdown-item" href="action-tracker.html"><i class="bi bi-check2-square"></i> Action Tracker</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8"><h1><i class="bi bi-calculator"></i> Eco-Budget Planner</h1><p class="lead">Plan your monthly eco-budget and track CO₂ savings</p></div>
+        <div class="col-lg-4 text-end">
+          <button class="btn btn-primary" onclick="exportBudget()"><i class="bi bi-download"></i> Export PDF</button>
+          <button class="btn btn-success" onclick="shareBudget()"><i class="bi bi-share"></i> Share</button>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-lg-8">
+          <div class="card mb-4">
+            <div class="card-header bg-success text-white"><h4 class="mb-0">Monthly Budget Calculator</h4></div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label class="form-label">Electricity (kWh/month)</label>
+                <input type="number" class="form-control" id="electricity" value="300" oninput="calculate()">
+                <small class="text-muted">Average household: 300-900 kWh/month</small>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Natural Gas (m³/month)</label>
+                <input type="number" class="form-control" id="gas" value="50" oninput="calculate()">
+                <small class="text-muted">Average: 30-100 m³/month</small>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Fuel/Petrol (liters/month)</label>
+                <input type="number" class="form-control" id="fuel" value="80" oninput="calculate()">
+                <small class="text-muted">Average car: 60-120 liters/month</small>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Water (m³/month)</label>
+                <input type="number" class="form-control" id="water" value="15" oninput="calculate()">
+                <small class="text-muted">Average: 10-20 m³/month</small>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Waste (kg/month)</label>
+                <input type="number" class="form-control" id="waste" value="40" oninput="calculate()">
+                <small class="text-muted">Average: 30-60 kg/month</small>
+              </div>
+              <button class="btn btn-success w-100" onclick="calculate()">Calculate Impact</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card mb-3 border-success">
+            <div class="card-body text-center">
+              <h5>Monthly CO₂ Footprint</h5>
+              <h2 class="text-success" id="monthly-co2">0</h2>
+              <p class="text-muted">kg CO₂/month</p>
+            </div>
+          </div>
+          <div class="card mb-3">
+            <div class="card-body text-center">
+              <h5>Annual CO₂ Footprint</h5>
+              <h2 class="text-primary" id="annual-co2">0</h2>
+              <p class="text-muted">kg CO₂/year</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body text-center">
+              <h5>Monthly Cost</h5>
+              <h2 class="text-warning" id="monthly-cost">$0</h2>
+              <p class="text-muted">Estimated</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><h4 class="mb-0">CO₂ Breakdown</h4></div>
+            <div class="card-body"><canvas id="co2-chart" height="250"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><h4 class="mb-0">Cost Breakdown</h4></div>
+            <div class="card-body"><canvas id="cost-chart" height="250"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-info text-white"><h4 class="mb-0"><i class="bi bi-lightbulb"></i> Savings Recommendations</h4></div>
+        <div class="card-body">
+          <div class="row" id="recommendations">
+            <div class="col-md-4"><div class="p-3"><h5><i class="bi bi-lightning"></i> Switch to LED</h5><p>Save ~150 kg CO₂/year</p><p class="text-success">Potential savings: $50/year</p></div></div>
+            <div class="col-md-4"><div class="p-3"><h5><i class="bi bi-thermometer"></i> Smart Thermostat</h5><p>Save ~200 kg CO₂/year</p><p class="text-success">Potential savings: $80/year</p></div></div>
+            <div class="col-md-4"><div class="p-3"><h5><i class="bi bi-droplet"></i> Low-flow Fixtures</h5><p>Save ~100 kg CO₂/year</p><p class="text-success">Potential savings: $40/year</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white py-4 mt-5"><div class="container text-center"><p>&copy; 2025 Climate Awareness App. Built with ❤️ for our planet.</p></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script>
+    let co2Chart, costChart;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      co2Chart = new Chart(document.getElementById('co2-chart'), {
+        type: 'doughnut',
+        data: { labels: ['Electricity', 'Gas', 'Fuel', 'Water', 'Waste'], datasets: [{ data: [0,0,0,0,0], backgroundColor: ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      costChart = new Chart(document.getElementById('cost-chart'), {
+        type: 'bar',
+        data: { labels: ['Electricity', 'Gas', 'Fuel', 'Water', 'Waste'], datasets: [{ label: 'Cost ($)', data: [0,0,0,0,0], backgroundColor: '#2563eb' }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+
+      calculate();
+    });
+
+    function calculate() {
+      const elec = parseFloat(document.getElementById('electricity').value) || 0;
+      const gas = parseFloat(document.getElementById('gas').value) || 0;
+      const fuel = parseFloat(document.getElementById('fuel').value) || 0;
+      const water = parseFloat(document.getElementById('water').value) || 0;
+      const waste = parseFloat(document.getElementById('waste').value) || 0;
+
+      const co2Elec = elec * 0.5;
+      const co2Gas = gas * 2.0;
+      const co2Fuel = fuel * 2.3;
+      const co2Water = water * 0.3;
+      const co2Waste = waste * 0.8;
+      const totalCO2 = co2Elec + co2Gas + co2Fuel + co2Water + co2Waste;
+
+      const costElec = elec * 0.12;
+      const costGas = gas * 0.80;
+      const costFuel = fuel * 1.50;
+      const costWater = water * 2.00;
+      const costWaste = waste * 0.50;
+      const totalCost = costElec + costGas + costFuel + costWater + costWaste;
+
+      document.getElementById('monthly-co2').textContent = Math.round(totalCO2);
+      document.getElementById('annual-co2').textContent = Math.round(totalCO2 * 12);
+      document.getElementById('monthly-cost').textContent = '$' + Math.round(totalCost);
+
+      co2Chart.data.datasets[0].data = [co2Elec, co2Gas, co2Fuel, co2Water, co2Waste];
+      co2Chart.update();
+
+      costChart.data.datasets[0].data = [costElec, costGas, costFuel, costWater, costWaste];
+      costChart.update();
+    }
+
+    function exportBudget() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(20);
+      doc.text('Eco-Budget Report', 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Monthly CO2: ${document.getElementById('monthly-co2').textContent} kg`, 20, 40);
+      doc.text(`Annual CO2: ${document.getElementById('annual-co2').textContent} kg`, 20, 50);
+      doc.text(`Monthly Cost: ${document.getElementById('monthly-cost').textContent}`, 20, 60);
+      doc.text('Generated by Climate Awareness App', 20, 280);
+      doc.save('eco-budget-report.pdf');
+      alert('Budget exported!');
+    }
+
+    function shareBudget() {
+      const text = `My monthly CO2 footprint: ${document.getElementById('monthly-co2').textContent} kg. Calculate yours at Climate Awareness App!`;
+      if (navigator.share) {
+        navigator.share({ title: 'My Eco-Budget', text: text });
+      } else {
+        navigator.clipboard.writeText(text);
+        alert('Copied to clipboard!');
+      }
+    }
+  </script>
+</body>
+</html>

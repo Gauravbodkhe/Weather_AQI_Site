@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Impact Analyzer - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">🤖 AI Tools</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="ai-chatbot.html">💬 AI Chatbot</a></li>
+              <li><a class="dropdown-item" href="ai-predictor.html">🔮 Climate Predictor</a></li>
+              <li><a class="dropdown-item active" href="ai-analyzer.html">📊 Impact Analyzer</a></li>
+              <li><a class="dropdown-item" href="ai-summarizer.html">📰 Article Summarizer</a></li>
+              <li><a class="dropdown-item" href="ai-insights.html">🧠 Data Insights</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><button id="theme-toggle"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <h1><i class="bi bi-calculator"></i> AI Impact Analyzer</h1>
+          <p class="lead">Calculate your carbon footprint and get AI-powered reduction tips</p>
+        </div>
+        <div class="col-md-4 text-end">
+          <button class="btn btn-outline-danger" onclick="impactAnalyzer.clearActivities()"><i class="bi bi-trash"></i> Clear</button>
+          <button class="btn btn-outline-secondary" onclick="impactAnalyzer.exportActivities()"><i class="bi bi-download"></i> Export</button>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5>Total Impact</h5><h2 id="total-impact" class="text-danger">0kg CO₂</h2></div></div></div>
+        <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5>Activities Tracked</h5><h2 id="activities-count">0</h2></div></div></div>
+        <div class="col-md-4"><div class="card text-center"><div class="card-body"><h5>Equivalent To</h5><h2 id="equivalent">-- km driving</h2></div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-body">
+              <h5>Describe Your Activity</h5>
+              <textarea class="form-control mb-3" id="activity-input" rows="4" placeholder="Example: I drive 20 km daily\nI use AC 5 hours a day\nI ate 500g of beef"></textarea>
+              <button class="btn btn-primary w-100" onclick="impactAnalyzer.analyzeText(document.getElementById('activity-input').value)"><i class="bi bi-magic"></i> Analyze Impact</button>
+              <div id="analyzer-loading" style="display:none" class="text-center mt-3"><div class="spinner-border"></div></div>
+              <div id="analyzer-error" class="alert alert-danger mt-3" style="display:none"></div>
+            </div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body">
+              <h6><i class="bi bi-lightbulb"></i> Try These Examples</h6>
+              <div class="d-grid gap-2">
+                <button class="btn btn-sm btn-outline-primary text-start" onclick="document.getElementById('activity-input').value='I drive 30 km to work daily'; impactAnalyzer.analyzeText('I drive 30 km to work daily');">Driving 30 km daily</button>
+                <button class="btn btn-sm btn-outline-primary text-start" onclick="document.getElementById('activity-input').value='I use AC for 8 hours'; impactAnalyzer.analyzeText('I use AC for 8 hours');">Using AC 8 hours</button>
+                <button class="btn btn-sm btn-outline-primary text-start" onclick="document.getElementById('activity-input').value='I ate 1 kg of beef'; impactAnalyzer.analyzeText('I ate 1 kg of beef');">Eating 1kg beef</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div id="impact-result" class="card" style="display:none">
+            <div class="card-body"></div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body">
+              <h5><i class="bi bi-check2-circle"></i> Reduction Suggestions</h5>
+              <ul id="suggestions-list" class="list-group list-group-flush"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2024 Climate Awareness. Built with ❤️ for our planet.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="ai/aiConfig.js"></script>
+  <script src="ai/aiImpactAnalyzer.js"></script>
+</body>
+</html>

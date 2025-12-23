@@ -1,0 +1,39 @@
+[build]
+  publish = "."
+  command = "echo 'No build command needed for static site'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# UPGRADE NOTES:
+# New interactive pages to create:
+# - prediction-lab.html (Climate Prediction Lab)
+# - earth-gallery.html (NASA Earth Visualization)
+# - eco-budget.html (Eco-Budget Planner)
+# - quiz-arena.html (Climate Quiz & Gamification)
+# - impact-map.html (Real-time Climate Incidents)
+# - ai-story.html (AI Story Generator)
+# - learning-hub.html (Video Learning Hub)
+# - action-tracker.html (Personal Action Tracker)
+# - data-explorer.html (Advanced Data Visualization)
+# - policy-innovation.html (Policy & Innovation News)
+# - globe-3d.html (3D Globe Visualization)
+#
+# New JS modules to create:
+# - js/gamification.js (Points, badges, leaderboards)
+# - js/voice-commands.js (Voice control integration)
+# - js/pwa.js (Progressive Web App utilities)
+#
+# Additional files needed:
+# - manifest.json (PWA manifest)
+# - service-worker.js (Offline support)
+# - icons/ (PWA icons 192x192, 512x512)

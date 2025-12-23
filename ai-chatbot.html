@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Climate Chatbot - Ask questions about climate change, weather, and sustainability">
+  <title>AI Climate Chatbot - Climate Awareness</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .chat-container {
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f8f9fa;
+    }
+    .chat-message {
+      margin-bottom: 15px;
+      animation: fadeIn 0.3s;
+    }
+    .chat-message.user {
+      text-align: right;
+    }
+    .message-content {
+      display: inline-block;
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-align: left;
+    }
+    .chat-message.user .message-content {
+      background: #0d6efd;
+      color: white;
+    }
+    .chat-message.assistant .message-content {
+      background: white;
+      border: 1px solid #dee2e6;
+    }
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+    .message-text {
+      line-height: 1.5;
+    }
+    .chat-input-area {
+      padding: 15px;
+      background: white;
+      border-top: 1px solid #dee2e6;
+    }
+    #typing-indicator {
+      display: none;
+      padding: 10px;
+      font-style: italic;
+      color: #6c757d;
+    }
+    #voice-btn.listening {
+      background: #dc3545;
+      color: white;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .insight-emoji {
+      font-size: 2rem;
+      margin-right: 15px;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">
+              🤖 AI Tools
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item active" href="ai-chatbot.html">💬 AI Chatbot</a></li>
+              <li><a class="dropdown-item" href="ai-predictor.html">🔮 Climate Predictor</a></li>
+              <li><a class="dropdown-item" href="ai-analyzer.html">📊 Impact Analyzer</a></li>
+              <li><a class="dropdown-item" href="ai-summarizer.html">📰 Article Summarizer</a></li>
+              <li><a class="dropdown-item" href="ai-insights.html">🧠 Data Insights</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <!-- Header -->
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <h1><i class="bi bi-robot"></i> AI Climate Chatbot</h1>
+          <p class="lead">Ask me anything about climate change, weather trends, or sustainability!</p>
+        </div>
+        <div class="col-md-4 text-end">
+          <button class="btn btn-outline-danger" onclick="chatbot.clearChat()">
+            <i class="bi bi-trash"></i> Clear Chat
+          </button>
+          <button class="btn btn="outline-secondary" onclick="chatbot.exportChat()">
+            <i class="bi bi-download"></i> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title"><i class="bi bi-question-circle"></i> What I Can Help With</h6>
+              <ul class="small mb-0">
+                <li>Climate change causes & effects</li>
+                <li>Local weather trends</li>
+                <li>Sustainability tips</li>
+                <li>Carbon footprint advice</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title"><i class="bi bi-mic"></i> Voice Support</h6>
+              <p class="small mb-0">Click the microphone button to ask questions using your voice. Available in Chrome and Edge browsers.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title"><i class="bi bi-lightbulb"></i> Try Asking</h6>
+              <ul class="small mb-0">
+                <li>"What causes climate change?"</li>
+                <li>"How can I reduce my carbon footprint?"</li>
+                <li>"What are the effects of global warming?"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Interface -->
+      <div class="row">
+        <div class="col-lg-8 mx-auto">
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+              <!-- Welcome message -->
+              <div class="chat-message assistant">
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-role">🤖 AI Assistant</span>
+                  </div>
+                  <div class="message-text">
+                    <strong>Hello! I'm your AI Climate Assistant.</strong><br>
+                    I can help you understand climate change, provide sustainability tips, and answer questions about weather and environmental issues. How can I help you today?
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div id="typing-indicator">
+              <i class="bi bi-three-dots"></i> AI is typing...
+            </div>
+            
+            <div id="chat-error" class="alert alert-danger mx-3" style="display: none;"></div>
+            
+            <div class="chat-input-area">
+              <div class="input-group">
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="chat-input" 
+                  placeholder="Type your question here..."
+                  onkeypress="if(event.key === 'Enter') { chatbot.sendMessage(this.value); this.value = ''; }"
+                >
+                <button class="btn btn-outline-secondary" id="voice-btn" onclick="chatbot.startListening()" title="Voice Input">
+                  <i class="bi bi-mic"></i> Voice
+                </button>
+                <button class="btn btn-primary" onclick="const input = document.getElementById('chat-input'); chatbot.sendMessage(input.value); input.value = '';">
+                  <i class="bi bi-send"></i> Send
+                </button>
+              </div>
+              <small class="text-muted d-block mt-2">
+                <i class="bi bi-info-circle"></i> 
+                <span id="api-status">Using local knowledge base. Add OpenAI API key for enhanced responses.</span>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="row mt-4">
+        <div class="col-lg-8 mx-auto">
+          <h5>Quick Questions</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('chat-input').value = 'What causes climate change?'; chatbot.sendMessage('What causes climate change?'); document.getElementById('chat-input').value = '';">
+              What causes climate change?
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('chat-input').value = 'How can I reduce my carbon footprint?'; chatbot.sendMessage('How can I reduce my carbon footprint?'); document.getElementById('chat-input').value = '';">
+              How can I reduce my carbon footprint?
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('chat-input').value = 'What are renewable energy sources?'; chatbot.sendMessage('What are renewable energy sources?'); document.getElementById('chat-input').value = '';">
+              What are renewable energy sources?
+            </button>
+            <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('chat-input').value = 'Give me sustainability tips'; chatbot.sendMessage('Give me sustainability tips'); document.getElementById('chat-input').value = '';">
+              Give me sustainability tips
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2024 Climate Awareness. Built with ❤️ for our planet.</p>
+      <p class="small text-muted">AI-powered by OpenAI & HuggingFace | Data from NASA, NOAA, World Bank</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="ai/aiConfig.js"></script>
+  <script src="ai/aiChatbot.js"></script>
+  <script>
+    // Check API status
+    window.addEventListener('DOMContentLoaded', () => {
+      const statusEl = document.getElementById('api-status');
+      if (AIHelpers.hasAPIKey('OPENAI')) {
+        statusEl.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Connected to OpenAI API';
+      } else if (AIHelpers.hasAPIKey('HUGGINGFACE')) {
+        statusEl.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Connected to HuggingFace API';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Take Action - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+          <li class="nav-item"><a class="nav-link" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link active" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-hand-thumbs-up"></i> Take Action Against Climate Change</h1>
+      
+      <!-- Carbon Calculator -->
+      <div class="row mb-5">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header bg-success text-white">
+              <h3 class="mb-0">Carbon Footprint Calculator</h3>
+            </div>
+            <div class="card-body">
+              <form id="carbon-calculator">
+                <div class="mb-3">
+                  <label class="form-label">Transportation (km/week by car)</label>
+                  <input type="number" class="form-control" id="transport" value="100" min="0">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Electricity Usage (kWh/month)</label>
+                  <input type="number" class="form-control" id="electricity" value="300" min="0">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Meat Consumption (meals/week)</label>
+                  <input type="number" class="form-control" id="meat" value="7" min="0" max="21">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Flights per Year</label>
+                  <input type="number" class="form-control" id="flights" value="2" min="0">
+                </div>
+                <button type="button" class="btn btn-success" onclick="calculateCarbon()">Calculate</button>
+              </form>
+              
+              <div id="carbon-result" class="mt-4" style="display: none;">
+                <h4>Your Annual Carbon Footprint</h4>
+                <div class="alert alert-info">
+                  <h2 class="mb-0"><span id="total-carbon">0</span> kg CO₂/year</h2>
+                </div>
+                <div class="progress" style="height: 30px;">
+                  <div class="progress-bar bg-success" id="carbon-bar" style="width: 0%">Your Impact</div>
+                </div>
+                <p class="mt-2 text-muted">Average person: ~4,000 kg CO₂/year | Sustainable target: ~2,000 kg CO₂/year</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-4">
+          <div class="card bg-light">
+            <div class="card-body">
+              <h5><i class="bi bi-info-circle"></i> How it Works</h5>
+              <p class="small">This calculator estimates your carbon footprint based on common activities.</p>
+              <ul class="small">
+                <li>Transport: ~0.2 kg CO₂/km</li>
+                <li>Electricity: ~0.5 kg CO₂/kWh</li>
+                <li>Meat: ~50 kg CO₂/meal</li>
+                <li>Flights: ~250 kg CO₂/flight</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Tips -->
+      <h2 class="mb-4">Practical Actions You Can Take</h2>
+      <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-bicycle" style="font-size: 3rem; color: var(--secondary-color);"></i>
+              <h5 class="mt-3">Transportation</h5>
+              <ul>
+                <li>Use public transport or bike</li>
+                <li>Carpool when possible</li>
+                <li>Consider electric vehicles</li>
+                <li>Walk for short distances</li>
+              </ul>
+              <span class="badge bg-success">Save ~1,200 kg CO₂/year</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-lightning-charge" style="font-size: 3rem; color: var(--warning-color);"></i>
+              <h5 class="mt-3">Energy</h5>
+              <ul>
+                <li>Switch to LED bulbs</li>
+                <li>Unplug unused devices</li>
+                <li>Use energy-efficient appliances</li>
+                <li>Install solar panels</li>
+              </ul>
+              <span class="badge bg-success">Save ~800 kg CO₂/year</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-egg-fried" style="font-size: 3rem; color: var(--danger-color);"></i>
+              <h5 class="mt-3">Food</h5>
+              <ul>
+                <li>Reduce meat consumption</li>
+                <li>Buy local and seasonal</li>
+                <li>Reduce food waste</li>
+                <li>Grow your own vegetables</li>
+              </ul>
+              <span class="badge bg-success">Save ~500 kg CO₂/year</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-house" style="font-size: 3rem; color: var(--info-color);"></i>
+              <h5 class="mt-3">Home</h5>
+              <ul>
+                <li>Improve insulation</li>
+                <li>Use programmable thermostat</li>
+                <li>Fix water leaks</li>
+                <li>Install low-flow fixtures</li>
+              </ul>
+              <span class="badge bg-success">Save ~600 kg CO₂/year</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-recycle" style="font-size: 3rem; color: var(--secondary-color);"></i>
+              <h5 class="mt-3">Waste</h5>
+              <ul>
+                <li>Recycle properly</li>
+                <li>Compost organic waste</li>
+                <li>Reduce single-use plastics</li>
+                <li>Buy reusable products</li>
+              </ul>
+              <span class="badge bg-success">Save ~300 kg CO₂/year</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <i class="bi bi-people" style="font-size: 3rem; color: var(--primary-color);"></i>
+              <h5 class="mt-3">Advocacy</h5>
+              <ul>
+                <li>Vote for climate action</li>
+                <li>Support green businesses</li>
+                <li>Educate others</li>
+                <li>Join climate organizations</li>
+              </ul>
+              <span class="badge bg-primary">Make a difference!</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pledge Section -->
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center py-5">
+          <h2>Take the Climate Pledge</h2>
+          <p class="lead">Commit to reducing your carbon footprint and inspire others</p>
+          <button class="btn btn-light btn-lg" onclick="alert('Thank you for taking the pledge! Every action counts.')">
+            <i class="bi bi-check-circle"></i> I Pledge to Take Action
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p>&copy; 2025 Climate Awareness App. Built with ❤️ for our planet.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  
+  <script>
+    function calculateCarbon() {
+      const transport = parseFloat(document.getElementById('transport').value) || 0;
+      const electricity = parseFloat(document.getElementById('electricity').value) || 0;
+      const meat = parseFloat(document.getElementById('meat').value) || 0;
+      const flights = parseFloat(document.getElementById('flights').value) || 0;
+
+      // Calculate annual CO2 (simplified)
+      const transportCO2 = transport * 52 * 0.2; // kg/year
+      const electricityCO2 = electricity * 12 * 0.5; // kg/year
+      const meatCO2 = meat * 52 * 0.5; // kg/year
+      const flightsCO2 = flights * 250; // kg/year
+
+      const total = Math.round(transportCO2 + electricityCO2 + meatCO2 + flightsCO2);
+      
+      document.getElementById('total-carbon').textContent = total.toLocaleString();
+      document.getElementById('carbon-result').style.display = 'block';
+      
+      // Update progress bar
+      const percentage = Math.min((total / 8000) * 100, 100);
+      const bar = document.getElementById('carbon-bar');
+      bar.style.width = percentage + '%';
+      
+      if (total < 2000) {
+        bar.className = 'progress-bar bg-success';
+      } else if (total < 4000) {
+        bar.className = 'progress-bar bg-warning';
+      } else {
+        bar.className = 'progress-bar bg-danger';
+      }
+    }
+  </script>
+</body>
+</html>

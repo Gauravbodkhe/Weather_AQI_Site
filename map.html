@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate Map - Interactive Global View</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="map.html">Map</a></li>
+          <li class="nav-item"><a class="nav-link" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container-fluid">
+      <div class="row mb-3">
+        <div class="col-md-8">
+          <h1><i class="bi bi-map"></i> Interactive Climate Map</h1>
+          <p class="text-muted">Explore global climate indicators and weather patterns</p>
+        </div>
+        <div class="col-md-4">
+          <div class="btn-group" role="group">
+            <button class="btn btn-outline-primary active" data-layer="temperature">Temperature</button>
+            <button class="btn btn-outline-primary" data-layer="precipitation">Precipitation</button>
+            <button class="btn btn-outline-primary" data-layer="wind">Wind</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-9">
+          <div id="map" style="height: 600px; border-radius: 12px;"></div>
+        </div>
+        <div class="col-lg-3">
+          <div class="card">
+            <div class="card-header">Map Legend</div>
+            <div class="card-body">
+              <h6>Temperature Zones</h6>
+              <div class="d-flex align-items-center mb-2">
+                <div style="width: 30px; height: 20px; background: #ef4444; margin-right: 10px;"></div>
+                <span>Hot (&gt;30°C)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <div style="width: 30px; height: 20px; background: #f59e0b; margin-right: 10px;"></div>
+                <span>Warm (20-30°C)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <div style="width: 30px; height: 20px; background: #10b981; margin-right: 10px;"></div>
+                <span>Moderate (10-20°C)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <div style="width: 30px; height: 20px; background: #3b82f6; margin-right: 10px;"></div>
+                <span>Cold (&lt;10°C)</span>
+              </div>
+              <hr>
+              <h6>Click on markers for details</h6>
+              <p class="small text-muted">Markers show major cities with real-time weather data</p>
+            </div>
+          </div>
+
+          <div class="card mt-3">
+            <div class="card-header">Selected Location</div>
+            <div class="card-body" id="location-info">
+              <p class="text-muted">Click on a marker to view details</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p>&copy; 2025 Climate Awareness App. Map data © OpenStreetMap contributors</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/geolocation.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  
+  <script>
+    // Initialize map
+    let map;
+    const majorCities = [
+      {name: 'New York', lat: 40.7128, lon: -74.0060},
+      {name: 'London', lat: 51.5074, lon: -0.1278},
+      {name: 'Tokyo', lat: 35.6762, lon: 139.6503},
+      {name: 'Sydney', lat: -33.8688, lon: 151.2093},
+      {name: 'Mumbai', lat: 19.0760, lon: 72.8777},
+      {name: 'São Paulo', lat: -23.5505, lon: -46.6333},
+      {name: 'Cairo', lat: 30.0444, lon: 31.2357},
+      {name: 'Moscow', lat: 55.7558, lon: 37.6173}
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Initialize Leaflet map
+      map = L.map('map').setView([20, 0], 2);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 18
+      }).addTo(map);
+
+      // Add markers for major cities
+      for (const city of majorCities) {
+        try {
+          const weather = await API.getCurrentWeather(city.lat, city.lon);
+          const temp = Math.round(weather.main.temp);
+          
+          // Color based on temperature
+          let color = '#10b981';
+          if (temp > 30) color = '#ef4444';
+          else if (temp > 20) color = '#f59e0b';
+          else if (temp < 10) color = '#3b82f6';
+
+          const marker = L.circleMarker([city.lat, city.lon], {
+            radius: 8,
+            fillColor: color,
+            color: '#fff',
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 0.8
+          }).addTo(map);
+
+          marker.bindPopup(`
+            <strong>${city.name}</strong><br>
+            Temperature: ${temp}°C<br>
+            ${weather.weather[0].description}<br>
+            Humidity: ${weather.main.humidity}%
+          `);
+
+          marker.on('click', () => {
+            document.getElementById('location-info').innerHTML = `
+              <h5>${city.name}</h5>
+              <p><strong>Temperature:</strong> ${temp}°C</p>
+              <p><strong>Conditions:</strong> ${weather.weather[0].description}</p>
+              <p><strong>Humidity:</strong> ${weather.main.humidity}%</p>
+              <p><strong>Wind:</strong> ${weather.wind.speed} m/s</p>
+            `;
+          });
+        } catch (error) {
+          console.error(`Error loading weather for ${city.name}:`, error);
+        }
+      }
+
+      // Add user location marker
+      if (App.currentLocation) {
+        L.marker([App.currentLocation.lat, App.currentLocation.lon])
+          .addTo(map)
+          .bindPopup('<strong>Your Location</strong>')
+          .openPopup();
+        map.setView([App.currentLocation.lat, App.currentLocation.lon], 6);
+      }
+    });
+  </script>
+</body>
+</html>

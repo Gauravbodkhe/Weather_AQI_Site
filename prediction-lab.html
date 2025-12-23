@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate Prediction Lab - Interactive Projections</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .slider-value { font-size: 1.2rem; font-weight: bold; color: var(--primary-color); }
+    .projection-card { transition: all 0.3s ease; }
+    .projection-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    .scenario-badge { font-size: 0.9rem; padding: 5px 15px; }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">Interactive Tools</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item active" href="prediction-lab.html"><i class="bi bi-graph-up"></i> Prediction Lab</a></li>
+              <li><a class="dropdown-item" href="eco-budget.html"><i class="bi bi-calculator"></i> Eco-Budget</a></li>
+              <li><a class="dropdown-item" href="quiz-arena.html"><i class="bi bi-trophy"></i> Quiz Arena</a></li>
+              <li><a class="dropdown-item" href="action-tracker.html"><i class="bi bi-check2-square"></i> Action Tracker</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="earth-gallery.html"><i class="bi bi-camera"></i> Earth Gallery</a></li>
+              <li><a class="dropdown-item" href="impact-map.html"><i class="bi bi-pin-map"></i> Impact Map</a></li>
+              <li><a class="dropdown-item" href="data-explorer.html"><i class="bi bi-bar-chart"></i> Data Explorer</a></li>
+              <li><a class="dropdown-item" href="learning-hub.html"><i class="bi bi-play-circle"></i> Learning Hub</a></li>
+              <li><a class="dropdown-item" href="ai-story.html"><i class="bi bi-robot"></i> AI Story</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8">
+          <h1><i class="bi bi-graph-up-arrow"></i> Climate Prediction Lab</h1>
+          <p class="lead">Explore future climate scenarios based on different emission pathways</p>
+        </div>
+        <div class="col-lg-4 text-end">
+          <button class="btn btn-primary" onclick="downloadProjection()">
+            <i class="bi bi-download"></i> Download Report
+          </button>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0"><i class="bi bi-sliders"></i> Scenario Controls</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="form-label">Select Region/Country</label>
+              <select class="form-select" id="region-select" onchange="updateProjections()">
+                <option value="global">Global Average</option>
+                <option value="USA">United States</option>
+                <option value="CHN">China</option>
+                <option value="IND">India</option>
+                <option value="BRA">Brazil</option>
+                <option value="DEU">Germany</option>
+                <option value="GBR">United Kingdom</option>
+                <option value="JPN">Japan</option>
+                <option value="AUS">Australia</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Projection Year: <span class="slider-value" id="year-value">2050</span></label>
+              <input type="range" class="form-range" id="year-slider" min="2025" max="2100" value="2050" step="5" oninput="updateYear()">
+            </div>
+          </div>
+          <hr>
+          <div class="row">
+            <div class="col-md-6">
+              <label class="form-label">CO₂ Emission Level: <span class="slider-value" id="co2-value">Current Path</span></label>
+              <input type="range" class="form-range" id="co2-slider" min="0" max="100" value="50" oninput="updateCO2()">
+              <div class="d-flex justify-content-between"><small>Net Zero</small><small>Current</small><small>High Emissions</small></div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Deforestation Rate: <span class="slider-value" id="deforest-value">Moderate</span></label>
+              <input type="range" class="form-range" id="deforest-slider" min="0" max="100" value="50" oninput="updateDeforestation()">
+              <div class="d-flex justify-content-between"><small>Reforestation</small><small>Stable</small><small>Rapid Loss</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header"><h4 class="mb-0">Temperature Projection</h4></div>
+            <div class="card-body"><canvas id="temp-projection-chart" height="300"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card projection-card mb-3">
+            <div class="card-body text-center">
+              <h5>Projected Temperature Rise</h5>
+              <h2 class="text-danger" id="temp-rise">+2.4°C</h2>
+              <p class="text-muted">by <span id="proj-year">2050</span></p>
+              <span class="badge scenario-badge bg-warning" id="scenario-badge">Moderate Scenario</span>
+            </div>
+          </div>
+          <div class="card projection-card">
+            <div class="card-body text-center">
+              <h5>Sea Level Rise</h5>
+              <h2 class="text-info" id="sea-rise">45 cm</h2>
+              <p class="text-muted">Estimated increase</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><h4 class="mb-0">Rainfall Pattern Changes</h4></div>
+            <div class="card-body"><canvas id="rainfall-chart" height="250"></canvas></div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header"><h4 class="mb-0">Extreme Weather Events</h4></div>
+            <div class="card-body"><canvas id="events-chart" height="250"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header bg-warning"><h4 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Projected Impacts</h4></div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3"><div class="text-center p-3"><i class="bi bi-thermometer-high" style="font-size: 2rem; color: #ef4444;"></i><h5 class="mt-2">Heat Waves</h5><p class="text-muted" id="heatwave-impact">+150% frequency</p></div></div>
+            <div class="col-md-3"><div class="text-center p-3"><i class="bi bi-droplet" style="font-size: 2rem; color: #3b82f6;"></i><h5 class="mt-2">Droughts</h5><p class="text-muted" id="drought-impact">+80% severity</p></div></div>
+            <div class="col-md-3"><div class="text-center p-3"><i class="bi bi-water" style="font-size: 2rem; color: #06b6d4;"></i><h5 class="mt-2">Flooding</h5><p class="text-muted" id="flood-impact">+120% risk</p></div></div>
+            <div class="col-md-3"><div class="text-center p-3"><i class="bi bi-fire" style="font-size: 2rem; color: #f59e0b;"></i><h5 class="mt-2">Wildfires</h5><p class="text-muted" id="wildfire-impact">+200% area burned</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center"><p>&copy; 2025 Climate Awareness App. Built with ❤️ for our planet.</p></div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script>
+    let tempChart, rainfallChart, eventsChart;
+    let currentYear = 2050, co2Level = 50, deforestLevel = 50;
+
+    document.addEventListener('DOMContentLoaded', () => { initCharts(); updateProjections(); });
+
+    function updateYear() {
+      currentYear = parseInt(document.getElementById('year-slider').value);
+      document.getElementById('year-value').textContent = currentYear;
+      document.getElementById('proj-year').textContent = currentYear;
+      updateProjections();
+    }
+
+    function updateCO2() {
+      co2Level = parseInt(document.getElementById('co2-slider').value);
+      const labels = ['Net Zero', 'Low', 'Current Path', 'High', 'Very High'];
+      document.getElementById('co2-value').textContent = labels[Math.floor(co2Level / 20)];
+      updateProjections();
+    }
+
+    function updateDeforestation() {
+      deforestLevel = parseInt(document.getElementById('deforest-slider').value);
+      const labels = ['Reforestation', 'Stable', 'Moderate', 'High', 'Rapid Loss'];
+      document.getElementById('deforest-value').textContent = labels[Math.floor(deforestLevel / 20)];
+      updateProjections();
+    }
+
+    function initCharts() {
+      tempChart = new Chart(document.getElementById('temp-projection-chart'), {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'Temperature Anomaly', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', tension: 0.4, fill: true }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true } }, scales: { y: { beginAtZero: false, title: { display: true, text: 'Temperature (°C)' } } } }
+      });
+
+      rainfallChart = new Chart(document.getElementById('rainfall-chart'), {
+        type: 'bar',
+        data: { labels: ['Jan-Mar', 'Apr-Jun', 'Jul-Sep', 'Oct-Dec'], datasets: [{ label: 'Current', data: [100, 120, 150, 110], backgroundColor: '#3b82f6' }, { label: 'Projected', data: [90, 110, 180, 95], backgroundColor: '#ef4444' }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Rainfall (mm)' } } } }
+      });
+
+      eventsChart = new Chart(document.getElementById('events-chart'), {
+        type: 'doughnut',
+        data: { labels: ['Heat Waves', 'Droughts', 'Floods', 'Storms'], datasets: [{ data: [35, 25, 20, 20], backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6'] }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    function updateProjections() {
+      const yearDiff = currentYear - 2025;
+      const co2Factor = co2Level / 50;
+      const deforestFactor = deforestLevel / 50;
+      const baseTempRise = (yearDiff / 75) * 2.0;
+      const tempRise = baseTempRise * co2Factor * (1 + deforestFactor * 0.2);
+      
+      document.getElementById('temp-rise').textContent = '+' + tempRise.toFixed(1) + '°C';
+      document.getElementById('sea-rise').textContent = Math.round(tempRise * 20) + ' cm';
+      
+      const badge = document.getElementById('scenario-badge');
+      if (tempRise < 1.5) { badge.textContent = 'Best Case'; badge.className = 'badge scenario-badge bg-success'; }
+      else if (tempRise < 2.5) { badge.textContent = 'Moderate'; badge.className = 'badge scenario-badge bg-warning'; }
+      else { badge.textContent = 'High Risk'; badge.className = 'badge scenario-badge bg-danger'; }
+      
+      const years = [], temps = [];
+      for (let y = 2025; y <= currentYear; y += 5) {
+        years.push(y);
+        temps.push((y - 2025) / 75 * 2.0 * co2Factor * (1 + deforestFactor * 0.2));
+      }
+      tempChart.data.labels = years;
+      tempChart.data.datasets[0].data = temps;
+      tempChart.update();
+      
+      document.getElementById('heatwave-impact').textContent = '+' + Math.round(tempRise * 60) + '% frequency';
+      document.getElementById('drought-impact').textContent = '+' + Math.round(tempRise * 35) + '% severity';
+      document.getElementById('flood-impact').textContent = '+' + Math.round(tempRise * 50) + '% risk';
+      document.getElementById('wildfire-impact').textContent = '+' + Math.round(tempRise * 85) + '% area burned';
+    }
+
+    function downloadProjection() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(20);
+      doc.text('Climate Projection Report', 20, 20);
+      doc.setFontSize(12);
+      doc.text(`Year: ${currentYear}`, 20, 35);
+      doc.text(`Temperature Rise: ${document.getElementById('temp-rise').textContent}`, 20, 45);
+      doc.text(`Sea Level Rise: ${document.getElementById('sea-rise').textContent}`, 20, 55);
+      doc.text(`Scenario: ${document.getElementById('scenario-badge').textContent}`, 20, 65);
+      doc.text('Generated by Climate Awareness App', 20, 280);
+      doc.save(`climate-projection-${currentYear}.pdf`);
+      alert('Report downloaded!');
+    }
+  </script>
+</body>
+</html>

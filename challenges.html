@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Challenges - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .challenge-card { transition: transform 0.2s; }
+    .challenge-card:hover { transform: translateY(-3px); }
+    .challenge-completed { opacity: 0.7; }
+    .progress { height: 8px; }
+    .category-icon { font-size: 1.5rem; margin-right: 10px; }
+    .nav-pills .nav-link.active { background-color: #10b981; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="user-dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="challenges.html">Challenges</a></li>
+          <li class="nav-item"><a class="nav-link" href="leaderboard.html">Leaderboard</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-12">
+          <h1><i class="bi bi-trophy-fill text-warning"></i> Eco Challenges</h1>
+          <p class="lead">Complete challenges to earn XP and unlock achievements!</p>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="card bg-light">
+            <div class="card-body text-center">
+              <h6 class="text-muted mb-1">Daily Progress</h6>
+              <h3 id="daily-progress">0/3</h3>
+              <div class="progress"><div id="daily-progress-bar" class="progress-bar bg-success" style="width: 0%"></div></div>
+              <small class="text-muted" id="daily-xp">0 XP available</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-light">
+            <div class="card-body text-center">
+              <h6 class="text-muted mb-1">Weekly Progress</h6>
+              <h3 id="weekly-progress">0/6</h3>
+              <div class="progress"><div id="weekly-progress-bar" class="progress-bar bg-info" style="width: 0%"></div></div>
+              <small class="text-muted" id="weekly-xp">0 XP available</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-light">
+            <div class="card-body text-center">
+              <h6 class="text-muted mb-1">Current Streak</h6>
+              <h2 id="streak-count">0 <i class="bi bi-fire text-danger"></i></h2>
+              <small class="text-muted">Days in a row</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="nav nav-pills mb-4" id="challengeTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="daily-tab" data-bs-toggle="pill" data-bs-target="#daily" type="button">
+            <i class="bi bi-sun"></i> Daily
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="weekly-tab" data-bs-toggle="pill" data-bs-target="#weekly" type="button">
+            <i class="bi bi-calendar-week"></i> Weekly
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="challengeTabsContent">
+        <div class="tab-pane fade show active" id="daily" role="tabpanel">
+          <div class="row" id="daily-challenges">
+            <div class="col-12 text-center my-5">
+              <div class="spinner-border text-success" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="weekly" role="tabpanel">
+          <div class="row" id="weekly-challenges">
+            <div class="col-12 text-center my-5">
+              <div class="spinner-border text-info" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="challenge-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <strong class="me-auto" id="toast-title">Challenge Complete!</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body" id="toast-message">You've earned XP!</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/challenges.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!auth.requireAuth()) return;
+      const toast = new bootstrap.Toast(document.getElementById('challenge-toast'), { delay: 2500 });
+
+      function renderChallenges(challenges, containerId, isWeekly) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = challenges.map(challenge => `
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card challenge-card h-100 ${challenge.completed ? 'challenge-completed' : ''}">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div class="d-flex align-items-center">
+                    <span class="category-icon">${challenge.icon}</span>
+                    <h5 class="card-title mb-0">${challenge.title}</h5>
+                  </div>
+                  <span class="badge bg-success">${challenge.xp} XP</span>
+                </div>
+                <p class="card-text">${challenge.description}</p>
+                ${isWeekly ? `
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span>Progress</span><span>${challenge.progress || 0}%</span>
+                  </div>
+                  <div class="progress"><div class="progress-bar" style="width: ${challenge.progress || 0}%"></div></div>
+                </div>` : ''}
+                <div class="d-grid gap-2">
+                  ${challenge.completed ? `
+                    <button class="btn btn-outline-success" disabled><i class="bi bi-check-circle-fill"></i> Completed</button>
+                  ` : `
+                    <button class="btn btn-primary complete-challenge" data-id="${challenge.id}" data-weekly="${isWeekly}"><i class="bi bi-check-lg"></i> Mark as Complete</button>
+                  `}
+                </div>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      function loadChallenges() {
+        renderChallenges(ChallengesSystem.getDailyChallenges(), 'daily-challenges', false);
+        renderChallenges(ChallengesSystem.getWeeklyChallenges(), 'weekly-challenges', true);
+      }
+
+      function updateStats() {
+        const stats = ChallengesSystem.getStats();
+        document.getElementById('daily-progress').textContent = `${stats.dailyCompleted}/${stats.dailyTotal}`;
+        document.getElementById('weekly-progress').textContent = `${stats.weeklyCompleted}/${stats.weeklyTotal}`;
+        document.getElementById('daily-progress-bar').style.width = `${(stats.dailyCompleted / (stats.dailyTotal || 1)) * 100}%`;
+        document.getElementById('weekly-progress-bar').style.width = `${(stats.weeklyCompleted / (stats.weeklyTotal || 1)) * 100}%`;
+        document.getElementById('daily-xp').textContent = `${stats.dailyTotal - stats.dailyCompleted} remaining`;
+        document.getElementById('streak-count').innerHTML = `${Gamification.getStreak()} <i class="bi bi-fire text-danger"></i>`;
+      }
+
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.complete-challenge');
+        if (!btn) return;
+        const res = ChallengesSystem.completeChallenge(btn.dataset.id, btn.dataset.weekly === 'true');
+        if (res.success) {
+          document.getElementById('toast-message').textContent = `+${res.xpEarned} XP - ${res.challenge.title}`;
+          toast.show();
+          loadChallenges();
+          updateStats();
+        }
+      });
+
+      loadChallenges();
+      updateStats();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .stat-card { transition: transform 0.3s; }
+    .stat-card:hover { transform: translateY(-5px); }
+    .progress-ring { transform: rotate(-90deg); }
+    .badge-item { font-size: 2.5rem; cursor: pointer; transition: transform 0.2s; }
+    .badge-item:hover { transform: scale(1.2); }
+    .activity-item { border-left: 3px solid #10b981; padding-left: 15px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="challenges.html">Challenges</a></li>
+          <li class="nav-item"><a class="nav-link" href="leaderboard.html">Leaderboard</a></li>
+        </ul>
+        <div id="user-menu" class="d-flex align-items-center gap-2 ms-3">
+          <img id="user-avatar" src="" alt="Avatar" style="width: 35px; height: 35px; border-radius: 50%; border: 2px solid #10b981;">
+          <div class="dropdown">
+            <button class="btn btn-sm btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+              <span id="user-name">User</span>
+              <span class="badge bg-success ms-1" id="user-rank">Eco Learner</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="user-dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+              <li><a class="dropdown-item" href="profile.html"><i class="bi bi-person"></i> Profile</a></li>
+              <li><a class="dropdown-item" href="achievements.html"><i class="bi bi-trophy"></i> Achievements</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#" id="signout-btn"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <!-- Welcome Header -->
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <h1>Welcome back, <span id="dashboard-user-name">Eco Warrior</span>! 🌿</h1>
+          <p class="lead">Your climate action journey</p>
+          <p class="text-muted">Member since <span id="member-since">--</span></p>
+        </div>
+        <div class="col-md-4">
+          <div class="card bg-gradient" style="background: linear-gradient(135deg, #10b981, #059669);">
+            <div class="card-body text-white text-center">
+              <h2 id="dashboard-xp" class="mb-0">0 XP</h2>
+              <p class="mb-1">Level <span id="dashboard-level">1</span></p>
+              <div class="progress" style="height: 8px; background: rgba(255,255,255,0.3);">
+                <div id="xp-progress-bar" class="progress-bar bg-white" style="width: 0%"></div>
+              </div>
+              <small class="d-block mt-1"><span id="xp-to-next">100</span> XP to next level</small>
+              <span class="badge bg-white text-success mt-2" id="dashboard-rank">Eco Learner</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card stat-card h-100">
+            <div class="card-body text-center">
+              <i class="bi bi-leaf" style="font-size: 3rem; color: #10b981;"></i>
+              <h3 id="carbon-saved" class="mt-2">0 kg</h3>
+              <p class="text-muted mb-0">Carbon Saved</p>
+              <small class="text-success"><i class="bi bi-arrow-up"></i> Keep going!</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card h-100">
+            <div class="card-body text-center">
+              <i class="bi bi-check-circle" style="font-size: 3rem; color: #3b82f6;"></i>
+              <h3 id="challenges-completed" class="mt-2">0</h3>
+              <p class="text-muted mb-0">Challenges Done</p>
+              <a href="challenges.html" class="btn btn-sm btn-outline-primary mt-2">View Challenges</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card h-100">
+            <div class="card-body text-center">
+              <i class="bi bi-fire" style="font-size: 3rem; color: #f59e0b;"></i>
+              <h3 id="current-streak" class="mt-2">0 days</h3>
+              <p class="text-muted mb-0">Current Streak</p>
+              <small class="text-warning"><i class="bi bi-lightning"></i> Stay active!</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card stat-card h-100">
+            <div class="card-body text-center">
+              <i class="bi bi-trophy" style="font-size: 3rem; color: #fbbf24;"></i>
+              <h3 id="badges-earned" class="mt-2">0</h3>
+              <p class="text-muted mb-0">Badges Earned</p>
+              <a href="achievements.html" class="btn btn-sm btn-outline-warning mt-2">View All</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mb-4">
+        <!-- XP Progress Chart -->
+        <div class="col-lg-8 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-graph-up"></i> XP Progress</h5>
+              <canvas id="xp-chart" height="80"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="col-lg-4 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-award"></i> Recent Badges</h5>
+              <div id="badges-container" class="d-flex flex-wrap gap-3 justify-content-center">
+                <div class="text-muted">Complete challenges to earn badges!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-lightning"></i> Quick Actions</h5>
+              <div class="row g-3">
+                <div class="col-md-3">
+                  <a href="challenges.html" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-trophy"></i><br>Take Challenge
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="quiz-arena.html" class="btn btn-outline-success w-100">
+                    <i class="bi bi-question-circle"></i><br>Take Quiz
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="ai-analyzer.html" class="btn btn-outline-info w-100">
+                    <i class="bi bi-calculator"></i><br>Calculate Impact
+                  </a>
+                </div>
+                <div class="col-md-3">
+                  <a href="community.html" class="btn btn-outline-warning w-100">
+                    <i class="bi bi-people"></i><br>Join Community
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-clock-history"></i> Recent Activity</h5>
+              <div id="recent-activity">
+                <div class="activity-item mb-3">
+                  <p class="mb-1"><strong>🎉 Welcome!</strong></p>
+                  <small class="text-muted">You joined Climate Awareness. Start your journey!</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-lightbulb"></i> Eco Tip of the Day</h5>
+              <p id="eco-tip" class="mb-0">Loading tip...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2025 Climate Awareness. Built with ❤️ for our planet.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check authentication
+      if (!auth.requireAuth()) return;
+      
+      const user = auth.getCurrentUser();
+      if (!user) {
+        window.location.href = 'index.html';
+        return;
+      }
+      
+      // Load user data
+      loadDashboard(user);
+      
+      // Load eco tip
+      loadEcoTip();
+    });
+    
+    function loadDashboard(user) {
+      // User info
+      document.getElementById('dashboard-user-name').textContent = user.name;
+      document.getElementById('user-name').textContent = user.name;
+      document.getElementById('user-avatar').src = user.avatar;
+      
+      // Member since
+      const joinDate = new Date(user.joinedDate);
+      document.getElementById('member-since').textContent = joinDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      
+      // XP and Level
+      const xp = Gamification.getUserPoints();
+      const level = Math.floor(xp / 100) + 1;
+      const xpInLevel = xp % 100;
+      const xpToNext = 100 - xpInLevel;
+      const rank = Gamification.getUserRank();
+      
+      document.getElementById('dashboard-xp').textContent = xp + ' XP';
+      document.getElementById('dashboard-level').textContent = level;
+      document.getElementById('dashboard-rank').textContent = rank.name;
+      document.getElementById('user-rank').textContent = rank.name;
+      document.getElementById('xp-progress-bar').style.width = xpInLevel + '%';
+      document.getElementById('xp-to-next').textContent = xpToNext;
+      
+      // Stats
+      document.getElementById('carbon-saved').textContent = (user.stats.carbonSaved || 0) + ' kg';
+      document.getElementById('challenges-completed').textContent = user.stats.challengesCompleted || 0;
+      document.getElementById('current-streak').textContent = Gamification.getStreak() + ' days';
+      
+      // Badges
+      const badges = Gamification.getUnlockedBadges();
+      document.getElementById('badges-earned').textContent = badges.length;
+      
+      const badgesContainer = document.getElementById('badges-container');
+      if (badges.length > 0) {
+        badgesContainer.innerHTML = badges.slice(0, 6).map(badge => 
+          `<div class="badge-item" title="${badge.name}: ${badge.description}">${badge.icon}</div>`
+        ).join('');
+      }
+      
+      // Create XP Chart
+      createXPChart(xp, level);
+    }
+    
+    function createXPChart(currentXP, level) {
+      const ctx = document.getElementById('xp-chart');
+      if (!ctx) return;
+      
+      // Generate mock data for last 7 days
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const xpData = [];
+      let baseXP = Math.max(0, currentXP - 150);
+      
+      for (let i = 0; i < 7; i++) {
+        baseXP += Math.floor(Math.random() * 30) + 10;
+        xpData.push(baseXP);
+      }
+      xpData[6] = currentXP; // Current XP
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [{
+            label: 'XP Progress',
+            data: xpData,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (context) => context.parsed.y + ' XP'
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (value) => value + ' XP'
+              }
+            }
+          }
+        }
+      });
+    }
+    
+    function loadEcoTip() {
+      const tips = [
+        '🚲 Bike or walk for trips under 2 miles - it saves 1kg CO₂ per mile!',
+        '💡 LED bulbs use 75% less energy than traditional bulbs.',
+        '🌱 Eating one plant-based meal per day can reduce your carbon footprint by 0.8kg CO₂.',
+        '♻️ Recycling one aluminum can saves enough energy to power a TV for 3 hours.',
+        '💧 A 5-minute shower uses 10 gallons less water than a bath.',
+        '🌡️ Lower your thermostat by 2°C to save 10% on heating costs.',
+        '🛒 Bring reusable bags - one plastic bag takes 1000 years to decompose!',
+        '🌳 Planting one tree absorbs 48 lbs of CO₂ per year.'
+      ];
+      
+      const randomTip = tips[Math.floor(Math.random() * tips.length)];
+      document.getElementById('eco-tip').textContent = randomTip;
+    }
+  </script>
+</body>
+</html>

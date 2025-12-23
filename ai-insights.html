@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Data Insights - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .insight-card { border-left: 4px solid #0d6efd; }
+    .insight-card.insight-high { border-left-color: #dc3545; }
+    .insight-card.insight-medium { border-left-color: #ffc107; }
+    .insight-card.insight-low { border-left-color: #198754; }
+    .insight-emoji { font-size: 2.5rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">🤖 AI Tools</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="ai-chatbot.html">💬 AI Chatbot</a></li>
+              <li><a class="dropdown-item" href="ai-predictor.html">🔮 Climate Predictor</a></li>
+              <li><a class="dropdown-item" href="ai-analyzer.html">📊 Impact Analyzer</a></li>
+              <li><a class="dropdown-item" href="ai-summarizer.html">📰 Article Summarizer</a></li>
+              <li><a class="dropdown-item active" href="ai-insights.html">🧠 Data Insights</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><button id="theme-toggle"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <h1><i class="bi bi-graph-up"></i> AI Data Insights</h1>
+          <p class="lead">AI-powered analysis of climate data trends</p>
+        </div>
+        <div class="col-md-4 text-end">
+          <button class="btn btn-outline-secondary" onclick="dataInsights.exportInsights()"><i class="bi bi-download"></i> Export</button>
+          <button class="btn btn-outline-primary" onclick="dataInsights.createChart()"><i class="bi bi-bar-chart"></i> Show Chart</button>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-thermometer-half text-danger" style="font-size: 2rem;"></i>
+              <h4 class="mt-2" id="current-temp">--°C</h4>
+              <p class="text-muted small mb-0">Current Temperature</p>
+              <small class="text-success" id="temp-change">--</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-cloud-haze2 text-warning" style="font-size: 2rem;"></i>
+              <h4 class="mt-2" id="current-co2">-- ppm</h4>
+              <p class="text-muted small mb-0">CO₂ Levels</p>
+              <small class="text-danger" id="co2-change">--</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-graph-up-arrow text-info" style="font-size: 2rem;"></i>
+              <h4 class="mt-2">+1.2°C</h4>
+              <p class="text-muted small mb-0">Since 1850</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-exclamation-triangle text-danger" style="font-size: 2rem;"></i>
+              <h4 class="mt-2">HIGH</h4>
+              <p class="text-muted small mb-0">Risk Level</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card mb-4">
+            <div class="card-body">
+              <canvas id="insights-chart" height="80"></canvas>
+            </div>
+          </div>
+
+          <h4 class="mb-3">AI-Generated Insights</h4>
+          <div id="insights-container">
+            <div class="text-center py-5">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2">Analyzing climate data...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-body">
+              <h6><i class="bi bi-info-circle"></i> What We Analyze</h6>
+              <ul class="small mb-0">
+                <li>Temperature trends</li>
+                <li>CO₂ concentration</li>
+                <li>Correlation patterns</li>
+                <li>Rate of change</li>
+                <li>Future projections</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body">
+              <h6><i class="bi bi-cpu"></i> AI Features</h6>
+              <ul class="small mb-0">
+                <li>Trend detection</li>
+                <li>Anomaly identification</li>
+                <li>Pattern recognition</li>
+                <li>Predictive analysis</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card mt-3">
+            <div class="card-body">
+              <h6><i class="bi bi-shield-check"></i> Data Sources</h6>
+              <p class="small mb-0">NASA GISS, NOAA, World Bank Climate Data, IPCC Reports</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2024 Climate Awareness. Built with ❤️ for our planet.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="ai/aiConfig.js"></script>
+  <script src="ai/aiInsights.js"></script>
+</body>
+</html>

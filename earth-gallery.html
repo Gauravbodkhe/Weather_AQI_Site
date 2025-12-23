@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earth Gallery - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .gallery-item { cursor: pointer; transition: transform 0.3s; }
+    .gallery-item:hover { transform: scale(1.05); }
+    .comparison-slider { position: relative; overflow: hidden; }
+    .comparison-slider img { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="earth-gallery.html">Earth Gallery</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-images"></i> Earth from Space</h1>
+      <p class="lead">Witness climate change through satellite imagery</p>
+
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <select id="region" class="form-select">
+            <option value="arctic">Arctic Ice</option>
+            <option value="amazon">Amazon Rainforest</option>
+            <option value="glacier">Glaciers</option>
+            <option value="coral">Coral Reefs</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <select id="year" class="form-select">
+            <option value="2000">2000</option>
+            <option value="2010">2010</option>
+            <option value="2020" selected>2020</option>
+            <option value="2024">2024</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body">
+          <h5 class="card-title">Before & After Comparison</h5>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="comparison-slider">
+                <img id="beforeImg" src="https://via.placeholder.com/600x400/2563eb/ffffff?text=Before" alt="Before">
+                <p class="text-center mt-2"><strong>Before (2000)</strong></p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="comparison-slider">
+                <img id="afterImg" src="https://via.placeholder.com/600x400/ef4444/ffffff?text=After" alt="After">
+                <p class="text-center mt-2"><strong>After (2024)</strong></p>
+              </div>
+            </div>
+          </div>
+          <div id="description" class="alert alert-info mt-3"></div>
+        </div>
+      </div>
+
+      <div class="row g-4" id="gallery"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const regions = {
+      arctic: {
+        name: 'Arctic Ice Cap',
+        description: 'Arctic sea ice has declined by 13% per decade since 1979. Summer ice extent has reached record lows.',
+        images: [
+          { year: 2000, url: 'https://via.placeholder.com/600x400/2563eb/ffffff?text=Arctic+2000' },
+          { year: 2024, url: 'https://via.placeholder.com/600x400/ef4444/ffffff?text=Arctic+2024' }
+        ]
+      },
+      amazon: {
+        name: 'Amazon Rainforest',
+        description: 'Over 17% of the Amazon has been deforested in the last 50 years, releasing billions of tons of CO₂.',
+        images: [
+          { year: 2000, url: 'https://via.placeholder.com/600x400/10b981/ffffff?text=Amazon+2000' },
+          { year: 2024, url: 'https://via.placeholder.com/600x400/f59e0b/ffffff?text=Amazon+2024' }
+        ]
+      },
+      glacier: {
+        name: 'Mountain Glaciers',
+        description: 'Glaciers worldwide have lost over 9 trillion tons of ice since 1961, contributing to sea level rise.',
+        images: [
+          { year: 2000, url: 'https://via.placeholder.com/600x400/06b6d4/ffffff?text=Glacier+2000' },
+          { year: 2024, url: 'https://via.placeholder.com/600x400/8b5cf6/ffffff?text=Glacier+2024' }
+        ]
+      },
+      coral: {
+        name: 'Coral Reefs',
+        description: 'Half of the world\'s coral reefs have died in the last 30 years due to ocean warming and acidification.',
+        images: [
+          { year: 2000, url: 'https://via.placeholder.com/600x400/ec4899/ffffff?text=Coral+2000' },
+          { year: 2024, url: 'https://via.placeholder.com/600x400/64748b/ffffff?text=Coral+2024' }
+        ]
+      }
+    };
+
+    function updateGallery() {
+      const region = document.getElementById('region').value;
+      const data = regions[region];
+      
+      document.getElementById('beforeImg').src = data.images[0].url;
+      document.getElementById('afterImg').src = data.images[1].url;
+      document.getElementById('description').innerHTML = `<strong>${data.name}:</strong> ${data.description}`;
+      
+      const gallery = document.getElementById('gallery');
+      gallery.innerHTML = Object.keys(regions).map(key => `
+        <div class="col-md-3">
+          <div class="card gallery-item" onclick="document.getElementById('region').value='${key}'; updateGallery();">
+            <img src="${regions[key].images[0].url}" class="card-img-top" alt="${regions[key].name}">
+            <div class="card-body">
+              <h6 class="card-title">${regions[key].name}</h6>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('region').addEventListener('change', updateGallery);
+    document.getElementById('year').addEventListener('change', updateGallery);
+    updateGallery();
+  </script>
+</body>
+</html>

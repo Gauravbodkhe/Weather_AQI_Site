@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Climate Predictor - Predict future climate scenarios based on emissions">
+  <title>AI Climate Predictor - Climate Awareness</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="predictor-loading" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999;">
+    <div class="spinner-border text-primary" role="status"></div>
+    <p class="mt-2">Generating predictions...</p>
+  </div>
+  <div id="predictor-error" class="alert alert-danger" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">
+              🤖 AI Tools
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="ai-chatbot.html">💬 AI Chatbot</a></li>
+              <li><a class="dropdown-item active" href="ai-predictor.html">🔮 Climate Predictor</a></li>
+              <li><a class="dropdown-item" href="ai-analyzer.html">📊 Impact Analyzer</a></li>
+              <li><a class="dropdown-item" href="ai-summarizer.html">📰 Article Summarizer</a></li>
+              <li><a class="dropdown-item" href="ai-insights.html">🧠 Data Insights</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <!-- Header -->
+      <div class="row mb-4">
+        <div class="col-md-8">
+          <h1><i class="bi bi-graph-up-arrow"></i> AI Climate Predictor</h1>
+          <p class="lead">Predict future climate scenarios based on emission pathways</p>
+        </div>
+      </div>
+
+      <!-- Prediction Form -->
+      <div class="row mb-4">
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Prediction Parameters</h5>
+              <form id="prediction-form" onsubmit="event.preventDefault(); runPrediction();">
+                <div class="mb-3">
+                  <label class="form-label">Region/Country</label>
+                  <select class="form-select" id="country">
+                    <option value="World" selected>Global</option>
+                    <option value="USA">United States</option>
+                    <option value="Europe">Europe</option>
+                    <option value="Asia">Asia</option>
+                    <option value="Africa">Africa</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Year Range</label>
+                  <div class="row">
+                    <div class="col-6">
+                      <input type="number" class="form-control" id="start-year" value="2024" min="2024" max="2100">
+                      <small class="text-muted">Start</small>
+                    </div>
+                    <div class="col-6">
+                      <input type="number" class="form-control" id="end-year" value="2100" min="2024" max="2100">
+                      <small class="text-muted">End</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Emissions Scenario</label>
+                  <select class="form-select" id="scenario">
+                    <option value="low">Low Emissions (Aggressive Action)</option>
+                    <option value="medium" selected>Medium Emissions (Current Policies)</option>
+                    <option value="high">High Emissions (Business as Usual)</option>
+                  </select>
+                  <small class="text-muted">Based on IPCC scenarios</small>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="bi bi-play-fill"></i> Generate Predictions
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Info Card -->
+          <div class="card mt-3">
+            <div class="card-body">
+              <h6 class="card-title"><i class="bi bi-info-circle"></i> About Scenarios</h6>
+              <ul class="small mb-0">
+                <li><strong>Low:</strong> Net-zero by 2050, renewable transition</li>
+                <li><strong>Medium:</strong> Current policies continue</li>
+                <li><strong>High:</strong> Continued fossil fuel dependence</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <!-- Summary Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="bi bi-thermometer-high text-danger" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2" id="temp-change-value">--</h4>
+                  <p class="text-muted small mb-0">Temperature Rise</p>
+                  <small class="text-muted" id="temp-change-subtitle">--</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="bi bi-cloud-haze2 text-warning" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2" id="co2-level-value">--</h4>
+                  <p class="text-muted small mb-0">CO₂ Levels</p>
+                  <small class="text-muted" id="co2-level-subtitle">--</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="bi bi-water text-info" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2" id="sea-rise-value">--</h4>
+                  <p class="text-muted small mb-0">Sea Level Rise</p>
+                  <small class="text-muted" id="sea-rise-subtitle">--</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card text-center">
+                <div class="card-body">
+                  <i class="bi bi-droplet text-primary" style="font-size: 2rem;"></i>
+                  <h4 class="mt-2" id="rain-change-value">--</h4>
+                  <p class="text-muted small mb-0">Rainfall Change</p>
+                  <small class="text-muted" id="rain-change-subtitle">--</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="card">
+            <div class="card-body">
+              <canvas id="prediction-chart" height="80"></canvas>
+            </div>
+          </div>
+
+          <!-- AI Insights -->
+          <div class="card mt-3">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-lightbulb"></i> AI-Generated Insights</h5>
+              <div id="ai-insights">
+                <p class="text-muted">Generate predictions to see AI insights...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-light py-4 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2024 Climate Awareness. Built with ❤️ for our planet.</p>
+      <p class="small text-muted">Predictions based on IPCC models & World Bank data</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="ai/aiConfig.js"></script>
+  <script src="ai/aiPredictor.js"></script>
+  <script>
+    function runPrediction() {
+      const params = {
+        country: document.getElementById('country').value,
+        startYear: parseInt(document.getElementById('start-year').value),
+        endYear: parseInt(document.getElementById('end-year').value),
+        scenario: document.getElementById('scenario').value
+      };
+      climatePredictor.predictClimate(params);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Story Generator - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="ai-story.html">AI Story</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-magic"></i> Generate Story</h5>
+              <form id="story-form" class="vstack gap-3">
+                <input id="topic" class="form-control" placeholder="Topic (e.g., Coral Reefs)">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label class="form-label small">Tone</label>
+                    <select id="tone" class="form-select">
+                      <option>Inspiring</option>
+                      <option>Informative</option>
+                      <option>Urgent</option>
+                      <option>Hopeful</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small">Length</label>
+                    <select id="length" class="form-select">
+                      <option value="short">Short</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="long">Long</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-stars"></i> Generate</button>
+                <div class="form-text">No API key? We'll craft a smart local story.</div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-journal-text"></i> Story</h5>
+              <div id="output" class="markdown" style="min-height: 200px; white-space: pre-wrap;"></div>
+              <div class="mt-3 d-flex gap-2">
+                <button id="copy" class="btn btn-outline-secondary"><i class="bi bi-clipboard"></i> Copy</button>
+                <button id="download" class="btn btn-outline-secondary"><i class="bi bi-download"></i> Download</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="ai/aiConfig.js"></script>
+  <script>
+    async function generateStoryLocal(topic, tone, length){
+      const tips = AI_CONFIG.KNOWLEDGE_BASE.tips;
+      const sentences = { short: 3, medium: 6, long: 10 }[length] || 6;
+      const lines = [];
+      lines.push(`${tone} climate story about ${topic || 'our planet'}:`);
+      for(let i=0;i<sentences;i++){
+        const tip = tips[Math.floor(Math.random()*tips.length)];
+        lines.push(`- ${tip}`);
+      }
+      lines.push('\nTogether, small actions create a global impact.');
+      return lines.join('\n');
+    }
+
+    async function generateWithOpenAI(prompt){
+      const key = AI_CONFIG.KEYS.OPENAI;
+      if (!AIHelpers.hasAPIKey('OPENAI')) throw new Error('No API key configured');
+      const res = await fetch(AI_CONFIG.ENDPOINTS.OPENAI_CHAT, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+        body: JSON.stringify({
+          model: AI_CONFIG.MODELS.CHATBOT,
+          messages: [
+            { role:'system', content: AI_CONFIG.SYSTEM_PROMPTS.chatbot },
+            { role:'user', content: prompt }
+          ],
+          temperature: AI_CONFIG.SETTINGS.TEMPERATURE,
+          max_tokens: 300
+        })
+      });
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content?.trim() || AIHelpers.getFallbackResponse();
+    }
+
+    document.getElementById('story-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const topic = document.getElementById('topic').value.trim() || 'Climate Action';
+      const tone = document.getElementById('tone').value;
+      const length = document.getElementById('length').value;
+      const output = document.getElementById('output');
+      output.textContent = 'Generating...';
+      const prompt = `Write a ${length} ${tone.toLowerCase()} story about ${topic}. Include an actionable tip.`;
+      try {
+        let text;
+        if (AIHelpers.hasAPIKey('OPENAI')) {
+          text = await generateWithOpenAI(prompt);
+        } else {
+          text = await generateStoryLocal(topic, tone, length);
+        }
+        output.textContent = text;
+      } catch (err) {
+        output.textContent = AIHelpers.formatError(err);
+      }
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = document.getElementById('output').textContent;
+      await navigator.clipboard.writeText(text);
+    });
+    document.getElementById('download').addEventListener('click', () => {
+      const text = document.getElementById('output').textContent;
+      const blob = new Blob([text], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ai-story.txt'; a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>

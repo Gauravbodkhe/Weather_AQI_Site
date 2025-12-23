@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impact Map - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    #map { height: 600px; border-radius: 12px; }
+    .legend { background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .legend-color { width: 20px; height: 20px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="impact-map.html">Impact Map</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-map"></i> Climate Impact Map</h1>
+      
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <div class="btn-group" role="group">
+            <input type="checkbox" class="btn-check" id="wildfires" checked autocomplete="off">
+            <label class="btn btn-outline-danger" for="wildfires"><i class="bi bi-fire"></i> Wildfires</label>
+            
+            <input type="checkbox" class="btn-check" id="floods" checked autocomplete="off">
+            <label class="btn btn-outline-primary" for="floods"><i class="bi bi-water"></i> Floods</label>
+            
+            <input type="checkbox" class="btn-check" id="droughts" checked autocomplete="off">
+            <label class="btn btn-outline-warning" for="droughts"><i class="bi bi-sun"></i> Droughts</label>
+            
+            <input type="checkbox" class="btn-check" id="storms" checked autocomplete="off">
+            <label class="btn btn-outline-secondary" for="storms"><i class="bi bi-cloud-lightning"></i> Storms</label>
+          </div>
+        </div>
+      </div>
+
+      <div id="map"></div>
+
+      <div class="row g-4 mt-4">
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-fire text-danger" style="font-size: 2rem;"></i>
+              <h3 id="wildfire-count" class="mt-2">0</h3>
+              <p class="mb-0">Active Wildfires</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-water text-primary" style="font-size: 2rem;"></i>
+              <h3 id="flood-count" class="mt-2">0</h3>
+              <p class="mb-0">Flood Events</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-sun text-warning" style="font-size: 2rem;"></i>
+              <h3 id="drought-count" class="mt-2">0</h3>
+              <p class="mb-0">Drought Areas</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-center">
+            <div class="card-body">
+              <i class="bi bi-cloud-lightning text-secondary" style="font-size: 2rem;"></i>
+              <h3 id="storm-count" class="mt-2">0</h3>
+              <p class="mb-0">Storm Systems</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([20, 0], 2);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const incidents = {
+      wildfires: [
+        { lat: 37.7, lon: -122.4, title: 'California Wildfire', severity: 'high' },
+        { lat: -33.9, lon: 151.2, title: 'Australia Bushfire', severity: 'high' },
+        { lat: 41.9, lon: 12.5, title: 'Mediterranean Fire', severity: 'medium' }
+      ],
+      floods: [
+        { lat: 23.8, lon: 90.4, title: 'Bangladesh Flood', severity: 'high' },
+        { lat: 51.5, lon: -0.1, title: 'UK Flooding', severity: 'low' },
+        { lat: 40.7, lon: -74.0, title: 'NYC Storm Surge', severity: 'medium' }
+      ],
+      droughts: [
+        { lat: -15.8, lon: -47.9, title: 'Brazil Drought', severity: 'high' },
+        { lat: 36.2, lon: -115.1, title: 'Southwest US Drought', severity: 'high' },
+        { lat: -26.2, lon: 28.0, title: 'South Africa Drought', severity: 'medium' }
+      ],
+      storms: [
+        { lat: 25.8, lon: -80.2, title: 'Hurricane Zone', severity: 'high' },
+        { lat: 14.6, lon: 121.0, title: 'Typhoon Area', severity: 'high' },
+        { lat: 35.7, lon: 139.7, title: 'Storm System', severity: 'medium' }
+      ]
+    };
+
+    const colors = {
+      wildfires: '#ef4444',
+      floods: '#3b82f6',
+      droughts: '#f59e0b',
+      storms: '#6b7280'
+    };
+
+    const markers = {};
+
+    function addMarkers(type) {
+      markers[type] = [];
+      incidents[type].forEach(incident => {
+        const marker = L.circleMarker([incident.lat, incident.lon], {
+          radius: incident.severity === 'high' ? 12 : incident.severity === 'medium' ? 8 : 5,
+          fillColor: colors[type],
+          color: '#fff',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.7
+        }).addTo(map);
+        
+        marker.bindPopup(`<strong>${incident.title}</strong><br>Severity: ${incident.severity}`);
+        markers[type].push(marker);
+      });
+    }
+
+    function updateCounts() {
+      document.getElementById('wildfire-count').textContent = incidents.wildfires.length;
+      document.getElementById('flood-count').textContent = incidents.floods.length;
+      document.getElementById('drought-count').textContent = incidents.droughts.length;
+      document.getElementById('storm-count').textContent = incidents.storms.length;
+    }
+
+    function toggleLayer(type) {
+      const checkbox = document.getElementById(type);
+      if (checkbox.checked) {
+        addMarkers(type);
+      } else {
+        markers[type].forEach(marker => map.removeLayer(marker));
+        markers[type] = [];
+      }
+    }
+
+    ['wildfires', 'floods', 'droughts', 'storms'].forEach(type => {
+      addMarkers(type);
+      document.getElementById(type).addEventListener('change', () => toggleLayer(type));
+    });
+
+    updateCounts();
+  </script>
+</body>
+</html>

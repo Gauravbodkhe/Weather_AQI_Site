@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+          <li class="nav-item"><a class="nav-link" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-info-circle"></i> About Climate Awareness</h1>
+      
+      <div class="row mb-5">
+        <div class="col-lg-8">
+          <div class="card mb-4">
+            <div class="card-body">
+              <h3>Our Mission</h3>
+              <p class="lead">To raise awareness about climate change through accessible, data-driven visualizations and empower individuals to take meaningful action.</p>
+              <p>Climate Awareness is an open-source web application that aggregates real-time climate and weather data from trusted sources, presenting it in an intuitive and interactive format. Our goal is to make climate science accessible to everyone and inspire positive change.</p>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="mb-0">Data Sources & APIs</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>Source</th>
+                      <th>Data Provided</th>
+                      <th>Link</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>OpenWeatherMap</strong></td>
+                      <td>Current weather, forecasts, air quality, historical data</td>
+                      <td><a href="https://openweathermap.org/api" target="_blank">Documentation</a></td>
+                    </tr>
+                    <tr>
+                      <td><strong>NASA Earthdata</strong></td>
+                      <td>Satellite imagery, Earth observations, climate indicators</td>
+                      <td><a href="https://api.nasa.gov/" target="_blank">Documentation</a></td>
+                    </tr>
+                    <tr>
+                      <td><strong>World Bank Climate API</strong></td>
+                      <td>Country-level climate projections and exposure metrics</td>
+                      <td><a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/902061" target="_blank">Documentation</a></td>
+                    </tr>
+                    <tr>
+                      <td><strong>IP Geolocation (ipapi.co)</strong></td>
+                      <td>IP-based location fallback</td>
+                      <td><a href="https://ipapi.co/api/" target="_blank">Documentation</a></td>
+                    </tr>
+                    <tr>
+                      <td><strong>RSS2JSON</strong></td>
+                      <td>Climate news aggregation</td>
+                      <td><a href="https://rss2json.com/" target="_blank">Documentation</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h3 class="mb-0">Methodology</h3>
+            </div>
+            <div class="card-body">
+              <h5>Data Collection</h5>
+              <p>We fetch real-time data from multiple APIs and cache it locally to reduce API calls and improve performance. Historical data is simulated based on current temperatures and known climate trends for demonstration purposes.</p>
+              
+              <h5>Climate Risk Score</h5>
+              <p>Our climate risk score (0-100) is calculated based on:</p>
+              <ul>
+                <li>Current temperature extremes</li>
+                <li>Air quality index</li>
+                <li>Humidity levels</li>
+                <li>Historical weather patterns</li>
+              </ul>
+              
+              <h5>Carbon Footprint Calculator</h5>
+              <p>The carbon calculator uses simplified emission factors:</p>
+              <ul>
+                <li>Transportation: 0.2 kg CO₂ per km</li>
+                <li>Electricity: 0.5 kg CO₂ per kWh</li>
+                <li>Meat consumption: 0.5 kg CO₂ per meal</li>
+                <li>Air travel: 250 kg CO₂ per flight</li>
+              </ul>
+              <p className="text-muted"><small>Note: These are simplified estimates. Actual emissions vary based on many factors.</small></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+              <h4 class="mb-0">Technologies Used</h4>
+            </div>
+            <div class="card-body">
+              <ul class="list-unstyled">
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> HTML5 & CSS3</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Bootstrap 5</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Vanilla JavaScript</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Chart.js</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Leaflet.js</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> LocalStorage API</li>
+                <li class="mb-2"><i class="bi bi-check-circle text-success"></i> Geolocation API</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+              <h4 class="mb-0">Open Source</h4>
+            </div>
+            <div class="card-body">
+              <p>This project is open source and available on GitHub. Contributions are welcome!</p>
+              <a href="#" class="btn btn-success"><i class="bi bi-github"></i> View on GitHub</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h4 class="mb-0">Contact</h4>
+            </div>
+            <div class="card-body">
+              <p>Questions or feedback?</p>
+              <p><i class="bi bi-envelope"></i> climate@example.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card bg-light">
+        <div class="card-header">
+          <h3 class="mb-0"><i class="bi bi-shield-check"></i> Privacy & Security</h3>
+        </div>
+        <div class="card-body">
+          <h5>Data Privacy</h5>
+          <p>We take your privacy seriously:</p>
+          <ul>
+            <li><strong>No server-side logging:</strong> Your location data is never sent to our servers</li>
+            <li><strong>Local storage only:</strong> All preferences and cached data are stored locally in your browser</li>
+            <li><strong>No tracking:</strong> We do not use analytics or tracking cookies</li>
+            <li><strong>API keys:</strong> API keys are used only to fetch public climate data</li>
+          </ul>
+          
+          <h5>Geolocation</h5>
+          <p>When you allow geolocation access:</p>
+          <ul>
+            <li>Your coordinates are used only to fetch local weather data</li>
+            <li>Location data is cached locally for 24 hours</li>
+            <li>You can clear cached data anytime in Settings</li>
+            <li>If you decline, we use IP-based location as a fallback</li>
+          </ul>
+          
+          <h5>Third-Party APIs</h5>
+          <p>We use third-party APIs to fetch climate data. Please review their privacy policies:</p>
+          <ul>
+            <li><a href="https://openweathermap.org/privacy-policy" target="_blank">OpenWeatherMap Privacy Policy</a></li>
+            <li><a href="https://www.nasa.gov/about/highlights/HP_Privacy.html" target="_blank">NASA Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Developer Implementation Guide -->
+  <div class="container my-5" id="dev-guide">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <h2 class="mb-0"><i class="bi bi-code-square"></i> Developer Implementation Guide</h2>
+      </div>
+      <div class="card-body">
+        <div class="alert alert-info">
+          <strong>🚀 Upgrade Instructions:</strong> This section contains implementation details for all new interactive features.
+          Open browser console (F12) to copy code snippets.
+        </div>
+
+        <h4>📋 New Pages to Create</h4>
+        <ol>
+          <li><strong>prediction-lab.html</strong> - Climate Prediction Lab with interactive sliders</li>
+          <li><strong>earth-gallery.html</strong> - NASA Earth satellite imagery viewer</li>
+          <li><strong>eco-budget.html</strong> - Personal eco-budget calculator</li>
+          <li><strong>quiz-arena.html</strong> - Gamified climate quiz with leaderboards</li>
+          <li><strong>impact-map.html</strong> - Real-time climate incidents map</li>
+          <li><strong>ai-story.html</strong> - AI-powered climate story generator</li>
+          <li><strong>learning-hub.html</strong> - Video learning platform</li>
+          <li><strong>action-tracker.html</strong> - Personal action tracking dashboard</li>
+          <li><strong>data-explorer.html</strong> - Advanced data visualization lab</li>
+          <li><strong>policy-innovation.html</strong> - Climate policy & innovation news</li>
+          <li><strong>globe-3d.html</strong> - 3D Earth visualization with Three.js</li>
+        </ol>
+
+        <h4 class="mt-4">🔧 New JavaScript Modules</h4>
+        <div class="row">
+          <div class="col-md-6">
+            <h5>js/gamification.js</h5>
+            <p>Points system, badges, leaderboards</p>
+            <button class="btn btn-sm btn-outline-primary" onclick="console.log('See implementation in browser console')">
+              View Code
+            </button>
+          </div>
+          <div class="col-md-6">
+            <h5>js/voice-commands.js</h5>
+            <p>Web Speech API integration</p>
+            <button class="btn btn-sm btn-outline-primary" onclick="console.log('See implementation in browser console')">
+              View Code
+            </button>
+          </div>
+        </div>
+
+        <h4 class="mt-4">📦 Required Libraries</h4>
+        <ul>
+          <li><strong>Three.js</strong> - 3D globe visualization</li>
+          <li><strong>D3.js</strong> - Advanced data visualizations</li>
+          <li><strong>GSAP</strong> - Smooth animations</li>
+          <li><strong>jsPDF</strong> - PDF generation (already included)</li>
+          <li><strong>Globe.gl</strong> - Interactive 3D globe</li>
+        </ul>
+
+        <h4 class="mt-4">🔑 Additional API Keys Needed</h4>
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Purpose</th>
+              <th>Free Tier</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>OpenAI API</td>
+              <td>AI story generation</td>
+              <td>$5 free credit</td>
+            </tr>
+            <tr>
+              <td>YouTube Data API</td>
+              <td>Video integration</td>
+              <td>10,000 requests/day</td>
+            </tr>
+            <tr>
+              <td>NASA FIRMS</td>
+              <td>Wildfire data</td>
+              <td>Free</td>
+            </tr>
+            <tr>
+              <td>ReliefWeb API</td>
+              <td>Disaster data</td>
+              <td>Free</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="alert alert-warning mt-4">
+          <strong>⚠️ Note:</strong> Full implementation code is available in the project repository.
+          Contact the development team or check the GitHub repository for complete source code.
+        </div>
+
+        <h4 class="mt-4">🎯 Implementation Priority</h4>
+        <div class="accordion" id="implementationAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#phase1">
+                Phase 1: Core Interactive Pages (Week 1)
+              </button>
+            </h2>
+            <div id="phase1" class="accordion-collapse collapse show" data-bs-parent="#implementationAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li>✅ prediction-lab.html</li>
+                  <li>✅ eco-budget.html</li>
+                  <li>✅ quiz-arena.html</li>
+                  <li>✅ action-tracker.html</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#phase2">
+                Phase 2: Advanced Features (Week 2)
+              </button>
+            </h2>
+            <div id="phase2" class="accordion-collapse collapse" data-bs-parent="#implementationAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li>earth-gallery.html</li>
+                  <li>impact-map.html</li>
+                  <li>data-explorer.html</li>
+                  <li>learning-hub.html</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#phase3">
+                Phase 3: AI & 3D (Week 3)
+              </button>
+            </h2>
+            <div id="phase3" class="accordion-collapse collapse" data-bs-parent="#implementationAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li>ai-story.html</li>
+                  <li>globe-3d.html</li>
+                  <li>policy-innovation.html</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#phase4">
+                Phase 4: Polish & Deploy (Week 4)
+              </button>
+            </h2>
+            <div id="phase4" class="accordion-collapse collapse" data-bs-parent="#implementationAccordion">
+              <div class="accordion-body">
+                <ul>
+                  <li>PWA implementation (manifest.json, service-worker.js)</li>
+                  <li>Voice commands integration</li>
+                  <li>GSAP animations</li>
+                  <li>Performance optimization</li>
+                  <li>Final testing & deployment</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 text-center">
+          <a href="https://github.com/your-repo/climate-awareness" class="btn btn-primary btn-lg" target="_blank">
+            <i class="bi bi-github"></i> View Full Implementation on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p>&copy; 2025 Climate Awareness App. Built with ❤️ for our planet.</p>
+      <p><small>Licensed under MIT License</small></p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climate Stories - Data-Driven Narratives</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-nav">Skip to main content</a>
+  <div id="loading-indicator" style="display: none;"><div class="spinner"></div></div>
+  <div id="error-message" role="alert" aria-live="assertive"></div>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="map.html">Map</a></li>
+          <li class="nav-item"><a class="nav-link active" href="stories.html">Stories</a></li>
+          <li class="nav-item"><a class="nav-link" href="action.html">Take Action</a></li>
+          <li class="nav-item"><a class="nav-link" href="news.html">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i></a></li>
+          <li class="nav-item"><button id="theme-toggle" aria-label="Toggle dark mode"><i class="bi bi-moon-fill"></i></button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-book"></i> Climate Data Stories</h1>
+      <p class="lead text-muted">Explore data-driven narratives about climate change impacts</p>
+
+      <!-- Story 1: Rising Temperatures -->
+      <div class="card mb-4">
+        <div class="row g-0">
+          <div class="col-md-4">
+            <div class="p-4 bg-danger bg-opacity-10 h-100 d-flex align-items-center justify-content-center">
+              <i class="bi bi-thermometer-high" style="font-size: 5rem; color: var(--danger-color);"></i>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="card-body">
+              <h3 class="card-title">The Warming World: 30 Years of Temperature Rise</h3>
+              <p class="card-text">Over the past three decades, global temperatures have risen by approximately 0.9°C. This may seem small, but the impacts are profound:</p>
+              <ul>
+                <li>More frequent and intense heatwaves</li>
+                <li>Melting polar ice caps and glaciers</li>
+                <li>Rising sea levels threatening coastal communities</li>
+                <li>Disrupted weather patterns and ecosystems</li>
+              </ul>
+              <p class="text-muted"><small>Data source: NASA GISS, NOAA</small></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story 2: Arctic Ice Loss -->
+      <div class="card mb-4">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <h3 class="card-title">Vanishing Ice: The Arctic Crisis</h3>
+              <p class="card-text">Arctic sea ice is declining at a rate of 13% per decade. Since 1979, we've lost:</p>
+              <ul>
+                <li>Over 2 million square kilometers of summer sea ice</li>
+                <li>Critical habitat for polar bears and seals</li>
+                <li>Natural reflectors that help cool the planet</li>
+              </ul>
+              <p>At current rates, the Arctic could be ice-free in summer by 2040.</p>
+              <p class="text-muted"><small>Data source: National Snow and Ice Data Center</small></p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-4 bg-primary bg-opacity-10 h-100 d-flex align-items-center justify-content-center">
+              <i class="bi bi-snow" style="font-size: 5rem; color: var(--primary-color);"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story 3: Extreme Weather -->
+      <div class="card mb-4">
+        <div class="row g-0">
+          <div class="col-md-4">
+            <div class="p-4 bg-warning bg-opacity-10 h-100 d-flex align-items-center justify-content-center">
+              <i class="bi bi-cloud-lightning-rain" style="font-size: 5rem; color: var(--warning-color);"></i>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="card-body">
+              <h3 class="card-title">Extreme Weather on the Rise</h3>
+              <p class="card-text">Climate change is making extreme weather events more frequent and severe:</p>
+              <ul>
+                <li><strong>Hurricanes:</strong> Increased intensity and rainfall</li>
+                <li><strong>Droughts:</strong> Longer and more severe dry periods</li>
+                <li><strong>Floods:</strong> More intense precipitation events</li>
+                <li><strong>Wildfires:</strong> Extended fire seasons and larger burns</li>
+              </ul>
+              <p>The economic cost of extreme weather exceeded $300 billion globally in 2023.</p>
+              <p class="text-muted"><small>Data source: NOAA, Munich Re</small></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story 4: Ocean Acidification -->
+      <div class="card mb-4">
+        <div class="row g-0">
+          <div class="col-md-8">
+            <div class="card-body">
+              <h3 class="card-title">The Other CO₂ Problem: Ocean Acidification</h3>
+              <p class="card-text">The ocean absorbs about 30% of atmospheric CO₂, leading to acidification:</p>
+              <ul>
+                <li>Ocean pH has dropped by 0.1 units since pre-industrial times</li>
+                <li>Coral reefs are bleaching and dying at unprecedented rates</li>
+                <li>Shellfish and marine ecosystems are under threat</li>
+                <li>Food security for billions depends on healthy oceans</li>
+              </ul>
+              <p className="text-muted"><small>Data source: NOAA Ocean Acidification Program</small></p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-4 bg-info bg-opacity-10 h-100 d-flex align-items-center justify-content-center">
+              <i class="bi bi-water" style="font-size: 5rem; color: var(--info-color);"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Story 5: Hope and Solutions -->
+      <div class="card mb-4 border-success">
+        <div class="card-header bg-success text-white">
+          <h3 class="mb-0"><i class="bi bi-lightbulb"></i> There is Hope: Solutions in Action</h3>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>Renewable Energy Growth</h5>
+              <p>Solar and wind power capacity has grown exponentially, with costs dropping 90% in the last decade.</p>
+            </div>
+            <div class="col-md-6">
+              <h5>Electric Vehicle Revolution</h5>
+              <p>EV sales are accelerating globally, with many countries planning to phase out gas-powered cars by 2035.</p>
+            </div>
+            <div class="col-md-6">
+              <h5>Reforestation Efforts</h5>
+              <p>Major reforestation initiatives are underway, with billions of trees being planted worldwide.</p>
+            </div>
+            <div class="col-md-6">
+              <h5>Policy Action</h5>
+              <p>Countries representing 90% of global emissions have committed to net-zero targets.</p>
+            </div>
+          </div>
+          <div class="text-center mt-4">
+            <a href="action.html" class="btn btn-success btn-lg">Join the Solution</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+      <p>&copy; 2025 Climate Awareness App. Built with ❤️ for our planet.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>

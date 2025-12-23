@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Globe - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    #globe-container { width: 100%; height: 600px; background: #000; border-radius: 12px; position: relative; }
+    .globe-controls { position: absolute; top: 20px; right: 20px; z-index: 10; }
+    .data-point { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="globe-3d.html">3D Globe</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-globe-americas"></i> Interactive 3D Globe</h1>
+      
+      <div class="row mb-4">
+        <div class="col-md-12">
+          <div id="globe-container">
+            <div class="globe-controls">
+              <div class="btn-group-vertical">
+                <button class="btn btn-sm btn-light" onclick="toggleRotation()"><i class="bi bi-play-circle"></i></button>
+                <button class="btn btn-sm btn-light" onclick="resetView()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+            </div>
+            <canvas id="globeCanvas" width="800" height="600"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6><i class="bi bi-thermometer-high text-danger"></i> Temperature Hotspots</h6>
+              <p class="small mb-0">Red markers show areas with highest temperature anomalies</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6><i class="bi bi-water text-primary"></i> Sea Level Rise</h6>
+              <p class="small mb-0">Blue markers indicate coastal regions at risk</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6><i class="bi bi-fire text-warning"></i> Extreme Events</h6>
+              <p class="small mb-0">Yellow markers show recent climate disasters</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const canvas = document.getElementById('globeCanvas');
+    const ctx = canvas.getContext('2d');
+    let rotation = 0;
+    let isRotating = true;
+
+    const hotspots = [
+      { lat: 40, lon: -100, color: '#ef4444', label: 'North America' },
+      { lat: 50, lon: 10, color: '#ef4444', label: 'Europe' },
+      { lat: -20, lon: 135, color: '#3b82f6', label: 'Australia' },
+      { lat: 20, lon: 80, color: '#f59e0b', label: 'Asia' },
+      { lat: -10, lon: -60, color: '#10b981', label: 'Amazon' }
+    ];
+
+    function drawGlobe() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw globe
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 250;
+      
+      // Gradient
+      const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.5, centerX, centerY, radius);
+      gradient.addColorStop(0, '#3b82f6');
+      gradient.addColorStop(1, '#1e40af');
+      
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      
+      // Draw latitude lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1;
+      for (let i = -60; i <= 60; i += 30) {
+        ctx.beginPath();
+        const y = centerY + (i / 90) * radius;
+        const width = Math.sqrt(radius * radius - ((i / 90) * radius) ** 2) * 2;
+        ctx.ellipse(centerX, y, width / 2, 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      
+      // Draw hotspots
+      hotspots.forEach(spot => {
+        const adjustedLon = spot.lon + rotation;
+        const x = centerX + Math.cos(adjustedLon * Math.PI / 180) * radius * 0.7;
+        const y = centerY + Math.sin(spot.lat * Math.PI / 180) * radius * 0.7;
+        
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = spot.color;
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      
+      if (isRotating) {
+        rotation += 0.5;
+      }
+      
+      requestAnimationFrame(drawGlobe);
+    }
+
+    function toggleRotation() {
+      isRotating = !isRotating;
+    }
+
+    function resetView() {
+      rotation = 0;
+    }
+
+    // Resize canvas
+    function resizeCanvas() {
+      const container = document.getElementById('globe-container');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawGlobe();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Explorer - Climate Awareness</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-globe2"></i> Climate Awareness</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link active" href="data-explorer.html">Data Explorer</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="py-4">
+    <div class="container">
+      <h1 class="mb-4"><i class="bi bi-bar-chart-line"></i> Climate Data Explorer</h1>
+      
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Select Metric</label>
+          <select id="metric" class="form-select">
+            <option value="temperature">Temperature Anomaly</option>
+            <option value="co2">CO₂ Emissions</option>
+            <option value="sea-level">Sea Level Rise</option>
+            <option value="ice-extent">Arctic Ice Extent</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Time Range</label>
+          <select id="timeRange" class="form-select">
+            <option value="10">Last 10 Years</option>
+            <option value="20" selected>Last 20 Years</option>
+            <option value="50">Last 50 Years</option>
+            <option value="100">Last 100 Years</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Chart Type</label>
+          <select id="chartType" class="form-select">
+            <option value="line">Line Chart</option>
+            <option value="bar">Bar Chart</option>
+            <option value="area">Area Chart</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body">
+          <canvas id="mainChart" height="80"></canvas>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-globe"></i> Country Comparison</h5>
+              <canvas id="countryChart" height="100"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title"><i class="bi bi-info-circle"></i> Key Statistics</h5>
+              <div id="stats" class="vstack gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const data = {
+      temperature: { label: 'Temperature Anomaly (°C)', data: Array.from({length:20}, (_,i) => ({year: 2004+i, value: 0.5 + i*0.05 + Math.random()*0.1})) },
+      co2: { label: 'CO₂ Emissions (Gt)', data: Array.from({length:20}, (_,i) => ({year: 2004+i, value: 30 + i*0.8 + Math.random()*2})) },
+      'sea-level': { label: 'Sea Level Rise (mm)', data: Array.from({length:20}, (_,i) => ({year: 2004+i, value: 50 + i*3 + Math.random()*5})) },
+      'ice-extent': { label: 'Arctic Ice (million km²)', data: Array.from({length:20}, (_,i) => ({year: 2004+i, value: 5 - i*0.1 + Math.random()*0.2})) }
+    };
+
+    let mainChart, countryChart;
+
+    function updateChart() {
+      const metric = document.getElementById('metric').value;
+      const timeRange = parseInt(document.getElementById('timeRange').value);
+      const chartType = document.getElementById('chartType').value;
+      const dataset = data[metric].data.slice(-timeRange);
+
+      if (mainChart) mainChart.destroy();
+      mainChart = new Chart(document.getElementById('mainChart'), {
+        type: chartType,
+        data: {
+          labels: dataset.map(d => d.year),
+          datasets: [{
+            label: data[metric].label,
+            data: dataset.map(d => d.value),
+            borderColor: '#2563eb',
+            backgroundColor: chartType === 'area' ? 'rgba(37,99,235,0.2)' : '#2563eb',
+            fill: chartType === 'area',
+            tension: 0.4
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+      });
+
+      updateStats(dataset);
+    }
+
+    function updateStats(dataset) {
+      const values = dataset.map(d => d.value);
+      const avg = (values.reduce((a,b)=>a+b,0)/values.length).toFixed(2);
+      const max = Math.max(...values).toFixed(2);
+      const min = Math.min(...values).toFixed(2);
+      const trend = ((values[values.length-1] - values[0])/values[0]*100).toFixed(1);
+      
+      document.getElementById('stats').innerHTML = `
+        <div><strong>Average:</strong> ${avg}</div>
+        <div><strong>Maximum:</strong> ${max}</div>
+        <div><strong>Minimum:</strong> ${min}</div>
+        <div><strong>Trend:</strong> <span class="${trend>0?'text-danger':'text-success'}">${trend>0?'+':''}${trend}%</span></div>
+      `;
+    }
+
+    function createCountryChart() {
+      const countries = ['USA', 'China', 'India', 'EU', 'Russia'];
+      const emissions = [5000, 10000, 2500, 3000, 1500];
+      
+      countryChart = new Chart(document.getElementById('countryChart'), {
+        type: 'bar',
+        data: {
+          labels: countries,
+          datasets: [{
+            label: 'CO₂ Emissions (Mt)',
+            data: emissions,
+            backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+      });
+    }
+
+    document.getElementById('metric').addEventListener('change', updateChart);
+    document.getElementById('timeRange').addEventListener('change', updateChart);
+    document.getElementById('chartType').addEventListener('change', updateChart);
+
+    updateChart();
+    createCountryChart();
+  </script>
+</body>
+</html>
